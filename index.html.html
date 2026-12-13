@@ -1,0 +1,2500 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOLAR PV STRING PRO</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Prompt (Thai UI) & JetBrains Mono (Engineering Numbers) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              50: '#F4F7FC',
+              100: '#E6EDF8',
+              200: '#C5D3EA',
+              300: '#9BB3DB',
+              400: '#6488C4',
+              500: '#3D67AB',
+              600: '#1D4687',
+              700: '#0F2E63',
+              800: '#00194C',
+              900: '#001136',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base Typography & Smooth Scroll */
+    html, body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #000000;
+      color: #00194C;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Hide number input spin buttons for cleaner stepper UI */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E6EDF8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #9BB3DB;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00194C;
+    }
+
+    /* Print / Export PDF Styling */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm 12mm;
+      }
+
+      body {
+        background-color: #FFFFFF !important;
+        color: #00194C !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      .print-inline {
+        display: inline !important;
+      }
+
+      /* Hide Projects List Tab on Print, Show All 4 Engineering Sections of Active Project */
+      #section-projects {
+        display: none !important;
+      }
+
+      #section-summary,
+      #section-equipment,
+      #section-design,
+      #section-wiring {
+        display: block !important;
+        margin-bottom: 18px !important;
+        page-break-inside: avoid;
+      }
+
+      #section-design,
+      #section-wiring {
+        page-break-before: auto;
+      }
+
+      .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl {
+        box-shadow: none !important;
+      }
+
+      .overflow-x-auto {
+        overflow: visible !important;
+      }
+
+      table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+      }
+
+      svg {
+        max-width: 100% !important;
+        height: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- PRINT-ONLY REPORT HEADER (Appears when Exporting PDF)                 -->
+  <!-- ===================================================================== -->
+  <header class="print-only hidden border-b-2 border-[#00194C] pb-3 mb-5">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- Sun & PV Logo SVG -->
+        <div class="w-12 h-12 rounded-xl bg-[#00194C] flex items-center justify-center p-1.5">
+          <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="44" cy="20" r="9" fill="#FBBF24" />
+            <g stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round">
+              <line x1="44" y1="5" x2="44" y2="8" />
+              <line x1="44" y1="32" x2="44" y2="35" />
+              <line x1="29" y1="20" x2="32" y2="20" />
+              <line x1="56" y1="20" x2="59" y2="20" />
+              <line x1="33.5" y1="9.5" x2="35.6" y2="11.6" />
+              <line x1="52.4" y1="28.4" x2="54.5" y2="30.5" />
+              <line x1="54.5" y1="9.5" x2="52.4" y2="11.6" />
+              <line x1="35.6" y1="28.4" x2="33.5" y2="30.5" />
+            </g>
+            <polygon points="10,48 22,28 50,28 38,48" fill="#1D4687" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" />
+            <line x1="16" y1="38" x2="44" y2="38" stroke="#9BB3DB" stroke-width="1.5" />
+            <line x1="31" y1="28" x2="19" y2="48" stroke="#9BB3DB" stroke-width="1.5" />
+            <line x1="40" y1="28" x2="28" y2="48" stroke="#9BB3DB" stroke-width="1.5" />
+            <path d="M24 48 L20 56 M34 48 L38 56 M16 56 L42 56" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="text-lg font-bold tracking-wide text-[#00194C]">SOLAR PV STRING PRO</div>
+          <div class="text-xs text-slate-600">Solar PV String Configuration &amp; Engineering Design Report</div>
+        </div>
+      </div>
+      <div class="text-right text-xs">
+        <div class="font-bold text-sm text-[#00194C]" id="print-project-name">โครงการตัวอย่าง</div>
+        <div class="text-slate-600" id="print-project-meta">ลูกค้า / สถานที่: -</div>
+        <div class="text-slate-500 font-mono mt-0.5" id="print-date">วันที่พิมพ์: -</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION HEADER (Deep Navy #00194C & White)                     -->
+  <!-- ===================================================================== -->
+  <nav class="no-print sticky top-0 z-40 bg-[#00194C] text-white shadow-md border-b border-white/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <!-- Brand Logo (Sun & PV) & Program Title -->
+        <button type="button" onclick="switchTab('projects')" class="flex items-center gap-3 text-left group focus:outline-none">
+          <div class="w-11 h-11 rounded-xl bg-white/10 border border-white/20 p-1.5 flex items-center justify-center shadow-inner group-hover:bg-white/15 transition-colors shrink-0">
+            <!-- Custom Sun & PV Vector Icon -->
+            <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Sun -->
+              <circle cx="44" cy="19" r="9" fill="#FBBF24" />
+              <g stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round">
+                <line x1="44" y1="4" x2="44" y2="7" />
+                <line x1="44" y1="31" x2="44" y2="34" />
+                <line x1="29" y1="19" x2="32" y2="19" />
+                <line x1="56" y1="19" x2="59" y2="19" />
+                <line x1="33.5" y1="8.5" x2="35.6" y2="10.6" />
+                <line x1="52.4" y1="27.4" x2="54.5" y2="29.5" />
+                <line x1="54.5" y1="8.5" x2="52.4" y2="10.6" />
+                <line x1="35.6" y1="27.4" x2="33.5" y2="29.5" />
+              </g>
+              <!-- Solar PV Panel -->
+              <polygon points="9,48 21,27 49,27 37,48" fill="#1D4687" stroke="#FFFFFF" stroke-width="2.3" stroke-linejoin="round" />
+              <line x1="15" y1="37.5" x2="43" y2="37.5" stroke="#9BB3DB" stroke-width="1.5" />
+              <line x1="30.5" y1="27" x2="18.5" y2="48" stroke="#9BB3DB" stroke-width="1.5" />
+              <line x1="39.5" y1="27" x2="27.5" y2="48" stroke="#9BB3DB" stroke-width="1.5" />
+              <!-- Mounting Stand -->
+              <path d="M23 48 L19 56 M33 48 L37 56 M14 56 L42 56" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-bold text-sm sm:text-base tracking-wide text-white leading-tight">
+              SOLAR PV STRING PRO
+            </div>
+            <div class="text-[11px] text-navy-200 font-light">
+              ระบบคำนวณและออกแบบ String Configuration &amp; Wiring Diagram
+            </div>
+          </div>
+        </button>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="exportToPdf()"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-[#00194C] hover:bg-navy-50 font-semibold text-xs sm:text-sm shadow-sm transition-all active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Export PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Navigation Tabs (Tab 0: Projects + Tabs 1-4: Project Details) -->
+      <div class="pb-3 overflow-x-auto">
+        <div class="inline-flex items-center gap-1.5 p-1 rounded-2xl bg-navy-900/70 border border-white/10 min-w-max">
+          <!-- Tab 0: Projects -->
+          <button type="button" id="tab-btn-projects" onclick="switchTab('projects')"
+            class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+            </svg>
+            <span>โครงการ (Projects)</span>
+            <span id="projects-count-badge" class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-white/15">0</span>
+          </button>
+
+          <div class="h-5 w-px bg-white/15 mx-0.5"></div>
+
+          <!-- Tab 1: Summary -->
+          <button type="button" id="tab-btn-summary" onclick="switchTab('summary')"
+            class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+            <span>1. สรุปข้อมูล</span>
+          </button>
+
+          <!-- Tab 2: Inverter & PV -->
+          <button type="button" id="tab-btn-equipment" onclick="switchTab('equipment')"
+            class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+            <span>2. Inverter &amp; PV</span>
+          </button>
+
+          <!-- Tab 3: Design Table -->
+          <button type="button" id="tab-btn-design" onclick="switchTab('design')"
+            class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 relative">
+            <span>3. ตารางออกแบบ</span>
+            <span id="tab-badge-design" class="hidden w-2.5 h-2.5 rounded-full"></span>
+          </button>
+
+          <!-- Tab 4: Wiring Diagram -->
+          <button type="button" id="tab-btn-wiring" onclick="switchTab('wiring')"
+            class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 relative">
+            <span>4. ผัง Wiring</span>
+            <span id="tab-badge-wiring" class="hidden w-2.5 h-2.5 rounded-full"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- ACTIVE PROJECT CONTEXT BAR (Shown when inside Tabs 1-4)               -->
+  <!-- ===================================================================== -->
+  <div id="active-project-bar" class="no-print hidden bg-white border-b border-navy-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" onclick="switchTab('projects')"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-navy-50 hover:bg-navy-100 text-[#00194C] border border-navy-200 text-xs font-semibold transition-colors shrink-0">
+          <span>← รายการโครงการ</span>
+        </button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-navy-500">โครงการที่กำลังออกแบบ:</span>
+            <span id="active-project-title" class="font-bold text-sm sm:text-base text-[#00194C] truncate">-</span>
+            <button type="button" onclick="openEditProjectModal()" title="แก้ไขชื่อโครงการ"
+              class="p-1 rounded-lg hover:bg-navy-100 text-navy-500 hover:text-[#00194C] transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              </svg>
+            </button>
+          </div>
+          <div id="active-project-subtitle" class="text-xs text-slate-500 truncate">-</div>
+        </div>
+      </div>
+
+      <!-- Quick Live Metrics Pill -->
+      <div class="flex items-center gap-2 text-xs font-mono">
+        <span class="px-2.5 py-1 rounded-lg bg-navy-50 border border-navy-200 text-[#00194C]">
+          AC: <strong id="bar-ac-kw">0.0</strong> kW
+        </span>
+        <span class="px-2.5 py-1 rounded-lg bg-navy-50 border border-navy-200 text-[#00194C]">
+          DC: <strong id="bar-dc-kwp">0.00</strong> kW<sub>p</sub>
+        </span>
+        <span class="px-2.5 py-1 rounded-lg bg-[#00194C] text-white font-semibold">
+          Ratio: <span id="bar-ratio">0.00</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT CONTAINER                                                -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- =================================================================== -->
+    <!-- TAB 0: PROJECTS LIST (รายการโครงการทั้งหมด)                         -->
+    <!-- =================================================================== -->
+    <section id="section-projects" class="space-y-6">
+      <!-- Hero Banner -->
+      <div class="rounded-3xl bg-gradient-to-r from-[#00194C] via-[#0F2E63] to-[#1D4687] text-white p-6 sm:p-8 shadow-md border border-white/15 relative overflow-hidden">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="flex items-start sm:items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-white/10 border border-white/20 p-2.5 flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="44" cy="19" r="9" fill="#FBBF24" />
+                <g stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round">
+                  <line x1="44" y1="4" x2="44" y2="7" />
+                  <line x1="44" y1="31" x2="44" y2="34" />
+                  <line x1="29" y1="19" x2="32" y2="19" />
+                  <line x1="56" y1="19" x2="59" y2="19" />
+                  <line x1="33.5" y1="8.5" x2="35.6" y2="10.6" />
+                  <line x1="52.4" y1="27.4" x2="54.5" y2="29.5" />
+                  <line x1="54.5" y1="8.5" x2="52.4" y2="10.6" />
+                  <line x1="35.6" y1="27.4" x2="33.5" y2="29.5" />
+                </g>
+                <polygon points="9,48 21,27 49,27 37,48" fill="#1D4687" stroke="#FFFFFF" stroke-width="2.3" stroke-linejoin="round" />
+                <line x1="15" y1="37.5" x2="43" y2="37.5" stroke="#9BB3DB" stroke-width="1.5" />
+                <line x1="30.5" y1="27" x2="18.5" y2="48" stroke="#9BB3DB" stroke-width="1.5" />
+                <line x1="39.5" y1="27" x2="27.5" y2="48" stroke="#9BB3DB" stroke-width="1.5" />
+                <path d="M23 48 L19 56 M33 48 L37 56 M14 56 L42 56" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-amber-300 text-[11px] font-semibold mb-1.5">
+                <span>SOLAR PV STRING PRO</span>
+              </div>
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight">รายการโครงการออกแบบระบบโซลาร์เซลล์</h1>
+              <p class="text-xs sm:text-sm text-navy-200 mt-1">
+                เลือกโครงการที่ต้องการเพื่อดูรายละเอียด สรุปข้อมูล ตั้งค่า Inverter &amp; PV ตารางออกแบบ และผัง Wiring
+              </p>
+            </div>
+          </div>
+
+          <button type="button" onclick="openNewProjectModal()"
+            class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white text-[#00194C] hover:bg-navy-50 font-bold text-sm shadow-lg transition-all active:scale-95 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>สร้างโครงการใหม่</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-navy-200 shadow-sm">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-navy-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input type="text" id="project-search-input" oninput="renderProjectsList()"
+            placeholder="ค้นหาชื่อโครงการ, ลูกค้า หรือสถานที่ติดตั้ง..."
+            class="w-full pl-10 pr-4 py-2 rounded-xl border border-navy-200 bg-navy-50/50 text-sm text-[#00194C] placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#00194C]/20" />
+        </div>
+        <div class="text-xs text-slate-500 flex items-center justify-between sm:justify-end gap-3 px-1">
+          <span>คลิกที่การ์ดโครงการเพื่อเปิดดูรายละเอียด</span>
+        </div>
+      </div>
+
+      <!-- Projects Grid -->
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: SUMMARY (ส่วนที่ 1 : สรุปข้อมูลการออกแบบ)                   -->
+    <!-- =================================================================== -->
+    <section id="section-summary" class="hidden space-y-6">
+      <!-- Section Header -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-navy-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-[#00194C]">ส่วนที่ 1 : สรุปข้อมูลการออกแบบ (Summary)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">ภาพรวมพิกัดกำลังไฟฟ้าและจำนวนอุปกรณ์ทั้งหมดของโครงการ</p>
+        </div>
+        <div id="summary-alert-pills" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <!-- Top 4 KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-navy-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Inverter AC Capacity</div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="kpi-ac-kw" class="text-2xl sm:text-3xl font-bold font-mono text-[#00194C]">0.0</span>
+            <span class="text-xs sm:text-sm font-semibold text-navy-500">kW</span>
+          </div>
+          <div id="kpi-inv-count" class="mt-1 text-[11px] text-slate-400">0 Inverters</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-navy-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Total PV Capacity</div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="kpi-dc-kwp" class="text-2xl sm:text-3xl font-bold font-mono text-[#00194C]">0.00</span>
+            <span class="text-xs sm:text-sm font-semibold text-navy-500">kW<sub>p</sub></span>
+          </div>
+          <div id="kpi-pv-wp" class="mt-1 text-[11px] text-slate-400">0 W<sub>p</sub> / Module</div>
+        </div>
+
+        <div class="bg-[#00194C] text-white rounded-2xl p-4 sm:p-5 shadow-sm">
+          <div class="text-xs font-medium text-navy-200">DC / AC Ratio</div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpi-dc-ac-ratio" class="text-2xl sm:text-3xl font-bold font-mono">0.00</span>
+            <span id="kpi-ratio-status" class="text-[11px] px-2 py-0.5 rounded-full bg-white/15 text-amber-300 font-medium">-</span>
+          </div>
+          <div class="mt-1 text-[11px] text-navy-200">เกณฑ์แนะนำ 1.10 – 1.35</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-navy-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Total PV Modules &amp; Optimizers</div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="kpi-total-pv" class="text-2xl sm:text-3xl font-bold font-mono text-[#00194C]">0</span>
+            <span class="text-xs sm:text-sm font-semibold text-navy-500">Units</span>
+          </div>
+          <div id="kpi-opt-strings" class="mt-1 text-[11px] text-slate-400">0 Optimizers • 0 Strings</div>
+        </div>
+      </div>
+
+      <!-- Standard 7-Row Engineering Summary Table -->
+      <div class="bg-white rounded-2xl border border-navy-200 shadow-sm overflow-hidden">
+        <div class="bg-[#00194C] text-white px-5 py-3.5 flex items-center justify-between">
+          <h3 class="font-bold text-sm sm:text-base">String Configuration Summary</h3>
+          <span class="text-xs text-navy-200 font-mono">Standard Specification</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="bg-navy-50 border-b border-navy-200 text-[#00194C]">
+                <th class="py-3 px-5 text-left font-bold">หัวข้อ (Parameter)</th>
+                <th class="py-3 px-5 text-right font-bold">ค่าที่คำนวณได้ (Value)</th>
+                <th class="py-3 px-5 text-left font-bold w-36">หน่วย (Unit)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-navy-100">
+              <tr class="hover:bg-navy-50/50">
+                <td class="py-3 px-5 font-medium text-[#00194C]">Inverter :</td>
+                <td id="sum-inverter-kw" class="py-3 px-5 text-right font-mono font-bold text-base text-[#00194C]">0.0</td>
+                <td class="py-3 px-5 font-semibold text-navy-600">kW</td>
+              </tr>
+              <tr class="hover:bg-navy-50/50">
+                <td class="py-3 px-5 font-medium text-[#00194C]">Total PV Capacity :</td>
+                <td id="sum-pv-kwp" class="py-3 px-5 text-right font-mono font-bold text-base text-[#00194C]">0.00</td>
+                <td class="py-3 px-5 font-semibold text-navy-600">kW<sub>p</sub></td>
+              </tr>
+              <tr class="bg-navy-50/70 hover:bg-navy-50">
+                <td class="py-3 px-5 font-bold text-[#00194C]">DC/AC Ratio :</td>
+                <td id="sum-dc-ac-ratio" class="py-3 px-5 text-right font-mono font-bold text-base text-[#00194C]">0.00</td>
+                <td class="py-3 px-5 font-semibold text-navy-600">-</td>
+              </tr>
+              <tr class="hover:bg-navy-50/50">
+                <td class="py-3 px-5 font-medium text-[#00194C]">PV Modules :</td>
+                <td id="sum-pv-wp" class="py-3 px-5 text-right font-mono font-bold text-base text-[#00194C]">0</td>
+                <td class="py-3 px-5 font-semibold text-navy-600">W<sub>p</sub></td>
+              </tr>
+              <tr class="hover:bg-navy-50/50">
+                <td class="py-3 px-5 font-medium text-[#00194C]">Total Strings :</td>
+                <td id="sum-total-strings" class="py-3 px-5 text-right font-mono font-bold text-base text-[#00194C]">0</td>
+                <td class="py-3 px-5 font-semibold text-navy-600">Strings</td>
+              </tr>
+              <tr class="hover:bg-navy-50/50">
+                <td class="py-3 px-5 font-medium text-[#00194C]">Total number of optimizers :</td>
+                <td id="sum-total-opt" class="py-3 px-5 text-right font-mono font-bold text-base text-[#00194C]">0</td>
+                <td class="py-3 px-5 font-semibold text-navy-600">Units</td>
+              </tr>
+              <tr class="hover:bg-navy-50/50">
+                <td class="py-3 px-5 font-medium text-[#00194C]">Total number of PV Modules :</td>
+                <td id="sum-total-pv" class="py-3 px-5 text-right font-mono font-bold text-base text-[#00194C]">0</td>
+                <td class="py-3 px-5 font-semibold text-navy-600">Units</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Inverter Breakdown Summary Table -->
+      <div class="bg-white rounded-2xl border border-navy-200 shadow-sm overflow-hidden">
+        <div class="bg-navy-50 border-b border-navy-200 px-5 py-3 flex items-center justify-between">
+          <h3 class="font-bold text-sm text-[#00194C]">สรุปข้อมูลแยกตาม Inverter (Inverter Breakdown)</h3>
+          <button type="button" onclick="switchTab('design')" class="no-print text-xs font-semibold text-navy-600 hover:text-[#00194C] underline">
+            ไปที่ตารางออกแบบ →
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-[#00194C] text-white">
+                <th class="py-2.5 px-4 text-left">Inverter</th>
+                <th class="py-2.5 px-4 text-left">ตำแหน่งติดตั้ง</th>
+                <th class="py-2.5 px-4 text-left">รุ่น Inverter / PV</th>
+                <th class="py-2.5 px-4 text-right">AC (kW)</th>
+                <th class="py-2.5 px-4 text-center">Strings</th>
+                <th class="py-2.5 px-4 text-center">Optimizer</th>
+                <th class="py-2.5 px-4 text-center">PV (แผง)</th>
+                <th class="py-2.5 px-4 text-right">DC (kW<sub>p</sub>)</th>
+                <th class="py-2.5 px-4 text-center">DC/AC</th>
+                <th class="py-2.5 px-4 text-center">สถานะ</th>
+              </tr>
+            </thead>
+            <tbody id="summary-inverter-breakdown" class="divide-y divide-navy-100">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: INVERTER & PV (ส่วนที่ 2 : ตั้งค่าอุปกรณ์แยกอิสระต่อตัว)     -->
+    <!-- =================================================================== -->
+    <section id="section-equipment" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-navy-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-[#00194C]">ส่วนที่ 2 : ข้อมูล Inverter, แผง PV และ Optimizer</h2>
+          <p class="text-xs sm:text-sm text-slate-500">กำหนดรุ่น พิกัด ตำแหน่งติดตั้ง จำนวน MPPT, Input/MPPT และเกณฑ์แจ้งเตือนแยกอิสระต่อ Inverter</p>
+        </div>
+        <button type="button" onclick="addInverter()"
+          class="no-print inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#00194C] hover:bg-navy-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition-all active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>เพิ่ม Inverter</span>
+        </button>
+      </div>
+
+      <!-- Inverter Cards List -->
+      <div id="inverter-cards-container" class="space-y-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: DESIGN TABLE (ส่วนที่ 3 : ตารางออกแบบ String Configuration) -->
+    <!-- =================================================================== -->
+    <section id="section-design" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-navy-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-[#00194C]">ส่วนที่ 3 : ตารางออกแบบ (String Configuration Design)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">ปรับจำนวนแผง PV ในแต่ละ String พร้อมตรวจสอบพิกัด Max kW<sub>p</sub>/ST, Min Optimizer และจำนวนแผงเลขคี่แบบ Real-time</p>
+        </div>
+
+        <!-- Legend Pills -->
+        <div class="no-print flex flex-wrap items-center gap-2 text-[11px]">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#7F1D1D] text-white border border-red-950 font-semibold">
+            <span class="w-2 h-2 rounded-full bg-red-300"></span> kW<sub>p</sub>/ST ต่างกันเกิน 2 kW<sub>p</sub>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-semibold">
+            <span class="w-2 h-2 rounded-full bg-rose-600"></span> เกิน Max kW<sub>p</sub>/ST
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200 font-semibold">
+            <span class="w-2 h-2 rounded-full bg-orange-500"></span> ต่ำกว่า Min Opt / แผงเลขคี่
+          </span>
+        </div>
+      </div>
+
+      <!-- Real-time Global Alert Banners -->
+      <div id="design-alert-darkred" class="hidden rounded-2xl bg-[#7F1D1D] border-2 border-red-950 px-4 py-3.5 text-white text-xs sm:text-sm flex items-start gap-3 shadow-md">
+        <span class="text-base leading-none mt-0.5">🚨</span>
+        <div>
+          <div class="font-bold text-white">เตือนสีแดงเข้ม: ค่า kW<sub>p</sub> / String ของแต่ละ String แตกต่างกันเกิน 2 kW<sub>p</sub></div>
+          <div id="design-alert-darkred-list" class="text-xs text-red-100 mt-0.5 font-mono"></div>
+        </div>
+      </div>
+
+      <div id="design-alert-red" class="hidden rounded-2xl bg-rose-50 border border-rose-300 px-4 py-3 text-rose-800 text-xs sm:text-sm flex items-start gap-3">
+        <span class="text-base leading-none mt-0.5">🚨</span>
+        <div>
+          <div class="font-bold text-rose-900">พบ String ที่มีกำลังไฟฟ้าเกินค่า Max kW<sub>p</sub> / String ที่กำหนด</div>
+          <div id="design-alert-red-list" class="text-xs text-rose-700 mt-0.5 font-mono"></div>
+        </div>
+      </div>
+
+      <div id="design-alert-orange" class="hidden rounded-2xl bg-orange-50 border border-orange-300 px-4 py-3 text-orange-800 text-xs sm:text-sm flex items-start gap-3">
+        <span class="text-base leading-none mt-0.5">⚠️</span>
+        <div>
+          <div class="font-bold text-orange-900">พบ String ที่มีจำนวน Optimizer ต่ำกว่าขั้นต่ำ (Min Optimizer / String)</div>
+          <div id="design-alert-orange-list" class="text-xs text-orange-700 mt-0.5 font-mono"></div>
+        </div>
+      </div>
+
+      <div id="design-alert-odd" class="hidden rounded-2xl bg-orange-50 border border-orange-300 px-4 py-3 text-orange-800 text-xs sm:text-sm flex items-start gap-3">
+        <span class="text-base leading-none mt-0.5">⚠️</span>
+        <div>
+          <div class="font-bold text-orange-900">พบ String ที่ใส่จำนวนแผง PV เป็นเลขคี่ (Odd Number of PV Modules)</div>
+          <div id="design-alert-odd-list" class="text-xs text-orange-700 mt-0.5 font-mono"></div>
+        </div>
+      </div>
+
+      <!-- Grand Total Bar (Shown when project has > 1 Inverter) -->
+      <div id="design-grand-total-bar" class="hidden rounded-2xl bg-[#00194C] text-white p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-white/15 text-amber-300 font-bold text-xs">GRAND TOTAL</span>
+            <span class="font-bold text-sm sm:text-base">รวมทั้งหมดทุก Inverter ในโครงการ</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 sm:gap-6 font-mono text-xs sm:text-sm">
+            <div>AC: <strong id="gt-ac-kw" class="text-amber-300">0.0</strong> kW</div>
+            <div>Strings: <strong id="gt-strings" class="text-amber-300">0</strong></div>
+            <div>Optimizer: <strong id="gt-opt" class="text-amber-300">0</strong> Units</div>
+            <div>PV: <strong id="gt-pv" class="text-amber-300">0</strong> Units</div>
+            <div>DC: <strong id="gt-dc-kwp" class="text-amber-300">0.00</strong> kW<sub>p</sub></div>
+            <div class="px-2.5 py-1 rounded-lg bg-white text-[#00194C] font-bold">
+              DC/AC: <span id="gt-ratio">0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Per-Inverter Design Tables Container -->
+      <div id="design-tables-container" class="space-y-6">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: WIRING DIAGRAM (ส่วนที่ 4 : จำลองผังการต่อสาย SVG)           -->
+    <!-- =================================================================== -->
+    <section id="section-wiring" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-navy-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-[#00194C]">ส่วนที่ 4 : ผังจำลองการต่อสาย (Single-Line String Wiring Diagram)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">จำลองการเชื่อมต่อ Inverter, MPPT, String Input, แผง PV และ Optimizer อัปเดตอัตโนมัติตามตารางออกแบบ</p>
+        </div>
+
+        <div class="no-print flex items-center gap-3">
+          <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-navy-200 text-xs font-semibold text-[#00194C] cursor-pointer select-none shadow-sm">
+            <input type="checkbox" id="wiring-hide-empty" onchange="renderWiringDiagram()" class="rounded border-navy-300 text-[#00194C] focus:ring-[#00194C]" />
+            <span>ซ่อนช่อง Input ที่ไม่ได้ใช้งาน (0 แผง)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Wiring SVG Container -->
+      <div id="wiring-diagrams-container" class="space-y-6">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="no-print mt-10 border-t border-navy-200 bg-white py-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div class="font-semibold text-[#00194C]">SOLAR PV STRING PRO</div>
+      <div>ข้อมูลทั้งหมดถูกบันทึกอัตโนมัติในเบราว์เซอร์ของคุณ (Local Auto-Save)</div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CREATE / EDIT PROJECT                                          -->
+  <!-- ===================================================================== -->
+  <div id="project-modal" class="no-print hidden fixed inset-0 z-50 bg-navy-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-navy-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-navy-100 pb-3">
+        <h3 id="project-modal-title" class="font-bold text-lg text-[#00194C]">สร้างโครงการใหม่</h3>
+        <button type="button" onclick="closeProjectModal()" class="p-1.5 rounded-xl hover:bg-navy-50 text-slate-400 hover:text-[#00194C]">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-[#00194C] mb-1">ชื่อโครงการ (Project Name) *</label>
+          <input type="text" id="modal-proj-name" placeholder="เช่น โครงการติดตั้งโซลาร์รูฟท็อป อาคาร A"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-navy-200 text-sm text-[#00194C] focus:outline-none focus:ring-2 focus:ring-[#00194C]/30" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#00194C] mb-1">ชื่อลูกค้า / บริษัท (Client)</label>
+          <input type="text" id="modal-proj-client" placeholder="เช่น บริษัท เอ็นเนอร์ยี่ พลัส จำกัด"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-navy-200 text-sm text-[#00194C] focus:outline-none focus:ring-2 focus:ring-[#00194C]/30" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#00194C] mb-1">สถานที่ตั้งโครงการ (Site Location)</label>
+          <input type="text" id="modal-proj-location" placeholder="เช่น นิคมอุตสาหกรรมอมตะซิตี้ จ.ชลบุรี"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-navy-200 text-sm text-[#00194C] focus:outline-none focus:ring-2 focus:ring-[#00194C]/30" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeProjectModal()"
+          class="px-4 py-2 rounded-xl border border-navy-200 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-navy-50">
+          ยกเลิก
+        </button>
+        <button type="button" onclick="saveProjectModal()"
+          class="px-5 py-2 rounded-xl bg-[#00194C] hover:bg-navy-700 text-white text-xs sm:text-sm font-semibold shadow-sm">
+          บันทึกโครงการ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CONFIRM DELETE (Replaces browser confirm())                    -->
+  <!-- ===================================================================== -->
+  <div id="confirm-modal" class="no-print hidden fixed inset-0 z-50 bg-navy-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-navy-200 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-lg font-bold shrink-0">!</div>
+        <div>
+          <h3 id="confirm-modal-title" class="font-bold text-base text-[#00194C]">ยืนยันการลบข้อมูล</h3>
+          <p id="confirm-modal-msg" class="text-xs text-slate-600 mt-0.5">คุณต้องการลบรายการนี้ใช่หรือไม่?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeConfirmModal()"
+          class="px-4 py-2 rounded-xl border border-navy-200 text-xs font-semibold text-slate-600 hover:bg-navy-50">
+          ยกเลิก
+        </button>
+        <button type="button" id="confirm-modal-btn"
+          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm">
+          ยืนยันการลบ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION CONTAINER                                          -->
+  <!-- ===================================================================== -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC (JavaScript)                                        -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. CONSTANTS & MPPT 12-COLOR PALETTE
+    // -----------------------------------------------------------------------
+    const STORAGE_KEY = 'solar_pv_string_pro_nippadol_v1';
+
+    const MPPT_COLORS = [
+      { bg: '#EFF6FF', rowBg: '#F8FBFF', accent: '#2563EB', text: '#1E40AF' }, // MPPT 01 - Blue
+      { bg: '#F0FDF4', rowBg: '#F7FEF9', accent: '#16A34A', text: '#166534' }, // MPPT 02 - Emerald
+      { bg: '#FAF5FF', rowBg: '#FCF9FF', accent: '#9333EA', text: '#6B21A8' }, // MPPT 03 - Purple
+      { bg: '#ECFEFF', rowBg: '#F6FEFF', accent: '#0891B2', text: '#155E75' }, // MPPT 04 - Cyan
+      { bg: '#FEFCE8', rowBg: '#FEFEF5', accent: '#CA8A04', text: '#854D0E' }, // MPPT 05 - Amber/Yellow
+      { bg: '#FDF2F8', rowBg: '#FEF8FB', accent: '#DB2777', text: '#9D174D' }, // MPPT 06 - Pink
+      { bg: '#EEF2FF', rowBg: '#F7F8FF', accent: '#4F46E5', text: '#3730A3' }, // MPPT 07 - Indigo
+      { bg: '#F0FDFA', rowBg: '#F7FEFC', accent: '#0D9488', text: '#115E59' }, // MPPT 08 - Teal
+      { bg: '#F7FEE7', rowBg: '#FBFEF4', accent: '#65A30D', text: '#3F6212' }, // MPPT 09 - Lime
+      { bg: '#F5F3FF', rowBg: '#FAF9FF', accent: '#7C3AED', text: '#5B21B6' }, // MPPT 10 - Violet
+      { bg: '#F0F9FF', rowBg: '#F7FCFF', accent: '#0284C7', text: '#075985' }, // MPPT 11 - Sky
+      { bg: '#F8FAFC', rowBg: '#FBFCFE', accent: '#475569', text: '#1E293B' }, // MPPT 12 - Slate
+    ];
+
+    function getMpptColor(mpptIdx) {
+      return MPPT_COLORS[mpptIdx % MPPT_COLORS.length];
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. APPLICATION STATE & SAMPLE DATA
+    // -----------------------------------------------------------------------
+    let state = {
+      activeTab: 'projects', // 'projects' | 'summary' | 'equipment' | 'design' | 'wiring'
+      activeProjectId: null,
+      projects: [],
+    };
+
+    let editingProjectId = null;
+    let pendingConfirmAction = null;
+
+    function createDefaultInverter(index = 1) {
+      return {
+        id: Date.now() + Math.floor(Math.random() * 10000) + index,
+        name: `Inverter ${String(index).padStart(2, '0')}`,
+        location: index === 1 ? 'ห้องไฟฟ้า MDB อาคาร 1' : `ห้องไฟฟ้า MDB อาคาร ${index}`,
+        inverterModel: 'SUN2000-50KTL-M3',
+        acPowerKw: 50.0,
+        mpptCount: 4,
+        inputsPerMppt: 2,
+        maxKwpPerString: 20.0,
+        pvModel: 'JA Solar 600W Bifacial',
+        pvWp: 600,
+        optModel: 'MERC-1100W-P',
+        optRatio: '2:1', // '1:1' | '2:1' | 'none'
+        minOptPerString: 6,
+        strings: [30, 0, 0, 30, 28, 28, 0, 0],
+      };
+    }
+
+    function createSampleProjects() {
+      return [
+        {
+          id: 'proj-sample-1',
+          name: 'โครงการติดตั้ง Solar Rooftop อาคารผลิต A',
+          client: 'บริษัท สยามอินดัสเตรียล จำกัด',
+          location: 'นิคมอุตสาหกรรมโรจนะ จ.พระนครศรีอยุธยา',
+          updatedAt: new Date().toLocaleDateString('th-TH'),
+          inverters: [
+            {
+              id: 1001,
+              name: 'Inverter 01',
+              location: 'ดาดฟ้าโซนทิศเหนือ (MDB-1)',
+              inverterModel: 'SUN2000-50KTL-M3',
+              acPowerKw: 50.0,
+              mpptCount: 4,
+              inputsPerMppt: 2,
+              maxKwpPerString: 20.0,
+              pvModel: 'Longi Hi-MO 6 600W',
+              pvWp: 600,
+              optModel: 'MERC-1100W-P',
+              optRatio: '2:1',
+              minOptPerString: 6,
+              strings: [30, 0, 0, 30, 28, 28, 0, 0],
+            },
+            {
+              id: 1002,
+              name: 'Inverter 02',
+              location: 'ดาดฟ้าโซนทิศใต้ (MDB-2)',
+              inverterModel: 'SUN2000-50KTL-M3',
+              acPowerKw: 50.0,
+              mpptCount: 4,
+              inputsPerMppt: 2,
+              maxKwpPerString: 20.0,
+              pvModel: 'Longi Hi-MO 6 600W',
+              pvWp: 600,
+              optModel: 'MERC-1100W-P',
+              optRatio: '2:1',
+              minOptPerString: 6,
+              strings: [28, 28, 28, 28, 0, 0, 0, 0],
+            },
+          ],
+        },
+        {
+          id: 'proj-sample-2',
+          name: 'โครงการ Solar Carport & Office Building',
+          client: 'บริษัท กรีนเทค โลจิสติกส์ จำกัด',
+          location: 'อ.เมือง จ.ลพบุรี',
+          updatedAt: new Date().toLocaleDateString('th-TH'),
+          inverters: [
+            {
+              id: 2001,
+              name: 'Inverter 01',
+              location: 'หลังคาโรงจอดรถ Carport',
+              inverterModel: 'SG110CX',
+              acPowerKw: 110.0,
+              mpptCount: 6,
+              inputsPerMppt: 2,
+              maxKwpPerString: 15.0,
+              pvModel: 'Jinko Tiger Neo 580W',
+              pvWp: 580,
+              optModel: '-',
+              optRatio: 'none',
+              minOptPerString: 0,
+              strings: [22, 22, 22, 22, 22, 22, 20, 20, 20, 20, 0, 0],
+            },
+          ],
+        },
+      ];
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.projects) && parsed.projects.length > 0) {
+            state.projects = parsed.projects;
+            state.activeProjectId = parsed.activeProjectId || parsed.projects[0].id;
+            state.activeTab = parsed.activeTab || 'projects';
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Could not load saved state:', err);
+      }
+      state.projects = createSampleProjects();
+      state.activeProjectId = state.projects[0].id;
+      state.activeTab = 'projects';
+    }
+
+    function saveState() {
+      try {
+        const proj = getActiveProject();
+        if (proj) {
+          proj.updatedAt = new Date().toLocaleDateString('th-TH');
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Could not save state:', err);
+      }
+    }
+
+    function getActiveProject() {
+      return state.projects.find(p => p.id === state.activeProjectId) || state.projects[0] || null;
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. ENGINEERING CALCULATIONS
+    // -----------------------------------------------------------------------
+    function calcOptimizerCount(pvModules, optRatio) {
+      const pv = parseInt(pvModules, 10) || 0;
+      if (pv <= 0 || optRatio === 'none') return 0;
+      if (optRatio === '2:1') return Math.ceil(pv / 2);
+      return pv; // '1:1'
+    }
+
+    function calcInverterStats(inv) {
+      const pvWp = parseFloat(inv.pvWp) || 0;
+      const acKw = parseFloat(inv.acPowerKw) || 0;
+      const maxKwp = parseFloat(inv.maxKwpPerString) || 0;
+      const minOpt = parseInt(inv.minOptPerString, 10) || 0;
+      const EPSILON = 1e-6;
+
+      let activeStrings = 0;
+      let totalPv = 0;
+      let totalOpt = 0;
+      let totalKwp = 0;
+      const activeStringItems = [];
+      const overMaxStrings = [];
+      const underMinOptStrings = [];
+      const oddPvStrings = [];
+
+      inv.strings.forEach((pvRaw, idx) => {
+        const pv = parseInt(pvRaw, 10) || 0;
+        if (pv > 0) {
+          activeStrings++;
+          const opt = calcOptimizerCount(pv, inv.optRatio);
+          const kwp = (pv * pvWp) / 1000;
+          totalPv += pv;
+          totalOpt += opt;
+          totalKwp += kwp;
+          activeStringItems.push({ st: idx + 1, idx, pv, kwp });
+
+          if (maxKwp > 0 && kwp > maxKwp + EPSILON) {
+            overMaxStrings.push({ st: idx + 1, kwp, maxKwp });
+          }
+          if (inv.optRatio !== 'none' && minOpt > 0 && opt < minOpt) {
+            underMinOptStrings.push({ st: idx + 1, opt, minOpt });
+          }
+          if (pv % 2 !== 0) {
+            oddPvStrings.push({ st: idx + 1, pv });
+          }
+        }
+      });
+
+      // Check if active strings differ by more than 2 kWp (max - min > 2.0)
+      let minStringKwp = 0;
+      let maxStringKwp = 0;
+      let kwpDiff = 0;
+      let hasKwpDiff = false;
+      const kwpDiffStrings = [];
+
+      if (activeStringItems.length >= 2) {
+        minStringKwp = Math.min(...activeStringItems.map(s => s.kwp));
+        maxStringKwp = Math.max(...activeStringItems.map(s => s.kwp));
+        kwpDiff = maxStringKwp - minStringKwp;
+        if (kwpDiff > 2 + EPSILON) {
+          hasKwpDiff = true;
+          activeStringItems.forEach(s => {
+            if ((maxStringKwp - s.kwp > 2 + EPSILON) || (s.kwp - minStringKwp > 2 + EPSILON)) {
+              kwpDiffStrings.push(s);
+            }
+          });
+        }
+      }
+
+      const dcAcRatio = acKw > 0 ? totalKwp / acKw : 0;
+
+      return {
+        activeStrings,
+        totalPv,
+        totalOpt,
+        totalKwp,
+        dcAcRatio,
+        overMaxStrings,
+        underMinOptStrings,
+        oddPvStrings,
+        minStringKwp,
+        maxStringKwp,
+        kwpDiff,
+        hasKwpDiff,
+        kwpDiffStrings,
+      };
+    }
+
+    function calcSystemTotals(invertersList) {
+      const list = invertersList || (getActiveProject()?.inverters || []);
+      let totalAcKw = 0;
+      let totalPvKwp = 0;
+      let totalStrings = 0;
+      let totalOpt = 0;
+      let totalPv = 0;
+      let kwpDiffInvCount = 0;
+      let overMaxCount = 0;
+      let underMinCount = 0;
+      let oddPvCount = 0;
+      const wpSet = new Set();
+
+      list.forEach(inv => {
+        const stats = calcInverterStats(inv);
+        totalAcKw += parseFloat(inv.acPowerKw) || 0;
+        totalPvKwp += stats.totalKwp;
+        totalStrings += stats.activeStrings;
+        totalOpt += stats.totalOpt;
+        totalPv += stats.totalPv;
+        if (stats.hasKwpDiff) kwpDiffInvCount++;
+        overMaxCount += stats.overMaxStrings.length;
+        underMinCount += stats.underMinOptStrings.length;
+        oddPvCount += stats.oddPvStrings.length;
+        if (inv.pvWp > 0) wpSet.add(inv.pvWp);
+      });
+
+      const dcAcRatio = totalAcKw > 0 ? totalPvKwp / totalAcKw : 0;
+      const pvWpLabel = wpSet.size === 0 ? '0' : Array.from(wpSet).join(' / ');
+
+      return {
+        totalAcKw,
+        totalPvKwp,
+        dcAcRatio,
+        pvWpLabel,
+        totalStrings,
+        totalOpt,
+        totalPv,
+        kwpDiffInvCount,
+        overMaxCount,
+        underMinCount,
+        oddPvCount,
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. TAB NAVIGATION & UI HELPERS
+    // -----------------------------------------------------------------------
+    function switchTab(tabName) {
+      if (tabName !== 'projects' && !getActiveProject()) {
+        showToast('กรุณาสร้างหรือเลือกโครงการก่อนครับ', 'warning');
+        tabName = 'projects';
+      }
+
+      state.activeTab = tabName;
+      saveState();
+
+      const tabs = ['projects', 'summary', 'equipment', 'design', 'wiring'];
+      tabs.forEach(t => {
+        const section = document.getElementById(`section-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (section) {
+          section.classList.toggle('hidden', t !== tabName);
+        }
+        if (btn) {
+          if (t === tabName) {
+            btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 relative bg-white text-[#00194C] shadow-sm';
+          } else {
+            btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 relative text-navy-200 hover:text-white hover:bg-white/10';
+          }
+        }
+      });
+
+      const activeBar = document.getElementById('active-project-bar');
+      if (activeBar) {
+        activeBar.classList.toggle('hidden', tabName === 'projects');
+      }
+
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateTabAlertBadges() {
+      const proj = getActiveProject();
+      if (!proj) return;
+      const t = calcSystemTotals(proj.inverters);
+      const ids = ['tab-badge-design', 'tab-badge-wiring'];
+
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden', 'bg-[#7F1D1D]', 'bg-rose-500', 'bg-orange-500');
+        if (t.kwpDiffInvCount > 0) {
+          el.classList.add('bg-[#7F1D1D]');
+        } else if (t.overMaxCount > 0) {
+          el.classList.add('bg-rose-500');
+        } else if (t.underMinCount > 0 || t.oddPvCount > 0) {
+          el.classList.add('bg-orange-500');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        darkred: 'bg-[#7F1D1D] text-white border-red-950',
+        error: 'bg-rose-700 text-white border-rose-500',
+        warning: 'bg-orange-600 text-white border-orange-400',
+        info: 'bg-[#00194C] text-white border-navy-600',
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto rounded-2xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-xl transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. PROJECTS MANAGEMENT (TAB 0)
+    // -----------------------------------------------------------------------
+    function renderProjectsList() {
+      const grid = document.getElementById('projects-grid');
+      const countBadge = document.getElementById('projects-count-badge');
+      const query = (document.getElementById('project-search-input')?.value || '').trim().toLowerCase();
+
+      if (countBadge) countBadge.textContent = state.projects.length;
+      if (!grid) return;
+
+      const filtered = state.projects.filter(p => {
+        if (!query) return true;
+        return (
+          p.name.toLowerCase().includes(query) ||
+          (p.client || '').toLowerCase().includes(query) ||
+          (p.location || '').toLowerCase().includes(query)
+        );
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl border border-dashed border-navy-300 p-10 text-center space-y-3">
+            <div class="text-3xl">📂</div>
+            <div class="font-bold text-[#00194C]">ไม่พบโครงการที่ค้นหา</div>
+            <p class="text-xs text-slate-500">ลองเปลี่ยนคำค้นหา หรือกดปุ่ม "สร้างโครงการใหม่" ด้านบน</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(proj => {
+        const t = calcSystemTotals(proj.inverters);
+        const isSelected = proj.id === state.activeProjectId;
+
+        let alertBadge = '';
+        if (t.kwpDiffInvCount > 0) {
+          alertBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#7F1D1D] text-white border border-red-950">🚨 kWp/ST ต่าง &gt; 2 kWp</span>`;
+        } else if (t.overMaxCount > 0) {
+          alertBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">⚠ เกิน Max (${t.overMaxCount})</span>`;
+        } else if (t.underMinCount > 0 || t.oddPvCount > 0) {
+          const warnCount = t.underMinCount + t.oddPvCount;
+          alertBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-700 border border-orange-200">⚠ แจ้งเตือน (${warnCount})</span>`;
+        } else {
+          alertBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ ปกติ</span>`;
+        }
+
+        return `
+          <div onclick="openProject('${proj.id}')"
+            class="group bg-white rounded-3xl border ${isSelected ? 'border-[#00194C] ring-2 ring-[#00194C]/15' : 'border-navy-200'} p-5 shadow-sm hover:shadow-md hover:border-[#00194C] transition-all cursor-pointer flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-xl bg-navy-50 text-[#00194C] font-bold text-xs flex items-center justify-center border border-navy-200 group-hover:bg-[#00194C] group-hover:text-white transition-colors">
+                    PV
+                  </span>
+                  ${alertBadge}
+                </div>
+                <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                  <button type="button" onclick="duplicateProject('${proj.id}')" title="คัดลอกโครงการ"
+                    class="p-1.5 rounded-xl text-slate-400 hover:text-[#00194C] hover:bg-navy-50 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                  </button>
+                  <button type="button" onclick="confirmDeleteProject('${proj.id}')" title="ลบโครงการ"
+                    class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <h3 class="mt-3 font-bold text-base text-[#00194C] group-hover:text-navy-600 line-clamp-2">
+                ${escapeHtml(proj.name)}
+              </h3>
+              <div class="mt-1 text-xs text-slate-500 truncate">
+                ลูกค้า: ${escapeHtml(proj.client || '-')}
+              </div>
+              <div class="text-xs text-slate-400 truncate">
+                สถานที่: ${escapeHtml(proj.location || '-')}
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-navy-100">
+              <div class="grid grid-cols-3 gap-2 text-center bg-navy-50/70 rounded-2xl p-2.5">
+                <div>
+                  <div class="text-[10px] text-slate-500">AC Power</div>
+                  <div class="font-mono font-bold text-xs sm:text-sm text-[#00194C]">${t.totalAcKw.toFixed(1)} kW</div>
+                </div>
+                <div class="border-x border-navy-200/70">
+                  <div class="text-[10px] text-slate-500">PV Capacity</div>
+                  <div class="font-mono font-bold text-xs sm:text-sm text-[#00194C]">${t.totalPvKwp.toFixed(2)} kW<sub>p</sub></div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-slate-500">DC/AC Ratio</div>
+                  <div class="font-mono font-bold text-xs sm:text-sm text-[#00194C]">${t.dcAcRatio.toFixed(2)}</div>
+                </div>
+              </div>
+
+              <div class="mt-3 flex items-center justify-between text-[11px] text-slate-500">
+                <span>${proj.inverters.length} Inv • ${t.totalStrings} ST • ${t.totalPv} แผง</span>
+                <span class="font-semibold text-[#00194C] group-hover:translate-x-0.5 transition-transform">เปิดออกแบบ →</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openProject(projectId) {
+      state.activeProjectId = projectId;
+      switchTab('summary');
+    }
+
+    function openNewProjectModal() {
+      editingProjectId = null;
+      document.getElementById('project-modal-title').textContent = 'สร้างโครงการใหม่';
+      document.getElementById('modal-proj-name').value = '';
+      document.getElementById('modal-proj-client').value = '';
+      document.getElementById('modal-proj-location').value = '';
+      document.getElementById('project-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('modal-proj-name').focus(), 50);
+    }
+
+    function openEditProjectModal() {
+      const proj = getActiveProject();
+      if (!proj) return;
+      editingProjectId = proj.id;
+      document.getElementById('project-modal-title').textContent = 'แก้ไขข้อมูลโครงการ';
+      document.getElementById('modal-proj-name').value = proj.name || '';
+      document.getElementById('modal-proj-client').value = proj.client || '';
+      document.getElementById('modal-proj-location').value = proj.location || '';
+      document.getElementById('project-modal').classList.remove('hidden');
+    }
+
+    function closeProjectModal() {
+      document.getElementById('project-modal').classList.add('hidden');
+    }
+
+    function saveProjectModal() {
+      const name = document.getElementById('modal-proj-name').value.trim();
+      const client = document.getElementById('modal-proj-client').value.trim();
+      const location = document.getElementById('modal-proj-location').value.trim();
+
+      if (!name) {
+        showToast('กรุณาระบุชื่อโครงการ', 'warning');
+        document.getElementById('modal-proj-name').focus();
+        return;
+      }
+
+      if (editingProjectId) {
+        const proj = state.projects.find(p => p.id === editingProjectId);
+        if (proj) {
+          proj.name = name;
+          proj.client = client || '-';
+          proj.location = location || '-';
+        }
+        closeProjectModal();
+        renderAll();
+        showToast('อัปเดตข้อมูลโครงการเรียบร้อยแล้ว', 'success');
+      } else {
+        const newProj = {
+          id: 'proj-' + Date.now(),
+          name,
+          client: client || '-',
+          location: location || '-',
+          updatedAt: new Date().toLocaleDateString('th-TH'),
+          inverters: [createDefaultInverter(1)],
+        };
+        state.projects.unshift(newProj);
+        state.activeProjectId = newProj.id;
+        closeProjectModal();
+        switchTab('summary');
+        showToast(`สร้างโครงการ "${name}" เรียบร้อยแล้ว`, 'success');
+      }
+    }
+
+    function duplicateProject(projectId) {
+      const orig = state.projects.find(p => p.id === projectId);
+      if (!orig) return;
+      const copy = JSON.parse(JSON.stringify(orig));
+      copy.id = 'proj-' + Date.now();
+      copy.name = orig.name + ' (สำเนา)';
+      copy.updatedAt = new Date().toLocaleDateString('th-TH');
+      copy.inverters.forEach((inv, idx) => {
+        inv.id = Date.now() + idx + Math.floor(Math.random() * 1000);
+      });
+      state.projects.unshift(copy);
+      saveState();
+      renderProjectsList();
+      showToast('คัดลอกโครงการเรียบร้อยแล้ว', 'success');
+    }
+
+    function confirmDeleteProject(projectId) {
+      if (state.projects.length <= 1) {
+        showToast('ต้องมีโครงการเหลืออย่างน้อย 1 โครงการในระบบ', 'warning');
+        return;
+      }
+      const proj = state.projects.find(p => p.id === projectId);
+      if (!proj) return;
+
+      openConfirmModal(
+        'ยืนยันการลบโครงการ',
+        `คุณต้องการลบ "${proj.name}" ใช่หรือไม่? ข้อมูลการออกแบบทั้งหมดในโครงการนี้จะถูกลบถาวร`,
+        () => {
+          state.projects = state.projects.filter(p => p.id !== projectId);
+          if (state.activeProjectId === projectId) {
+            state.activeProjectId = state.projects[0]?.id || null;
+          }
+          saveState();
+          renderAll();
+          showToast('ลบโครงการเรียบร้อยแล้ว', 'info');
+        }
+      );
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-msg').textContent = message;
+      pendingConfirmAction = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      pendingConfirmAction = null;
+    }
+
+    document.getElementById('confirm-modal-btn').addEventListener('click', () => {
+      if (typeof pendingConfirmAction === 'function') {
+        pendingConfirmAction();
+      }
+      closeConfirmModal();
+    });
+
+    // -----------------------------------------------------------------------
+    // 6. TAB 1: SUMMARY RENDERING
+    // -----------------------------------------------------------------------
+    function renderSummary() {
+      const proj = getActiveProject();
+      if (!proj) return;
+      const t = calcSystemTotals(proj.inverters);
+
+      // Update Active Project Bar & Print Header
+      document.getElementById('active-project-title').textContent = proj.name;
+      document.getElementById('active-project-subtitle').textContent = `ลูกค้า: ${proj.client || '-'}  •  สถานที่: ${proj.location || '-'}`;
+      document.getElementById('bar-ac-kw').textContent = t.totalAcKw.toFixed(1);
+      document.getElementById('bar-dc-kwp').textContent = t.totalPvKwp.toFixed(2);
+      document.getElementById('bar-ratio').textContent = t.dcAcRatio.toFixed(2);
+
+      document.getElementById('print-project-name').textContent = proj.name;
+      document.getElementById('print-project-meta').textContent = `ลูกค้า: ${proj.client || '-'} | สถานที่: ${proj.location || '-'}`;
+      document.getElementById('print-date').textContent = `วันที่ออกรายงาน: ${new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' })}`;
+
+      // Top KPI Cards
+      document.getElementById('kpi-ac-kw').textContent = t.totalAcKw.toFixed(1);
+      document.getElementById('kpi-inv-count').textContent = `${proj.inverters.length} Inverter${proj.inverters.length > 1 ? 's' : ''}`;
+      document.getElementById('kpi-dc-kwp').textContent = t.totalPvKwp.toFixed(2);
+      document.getElementById('kpi-pv-wp').textContent = `${t.pvWpLabel} Wp / Module`;
+      document.getElementById('kpi-dc-ac-ratio').textContent = t.dcAcRatio.toFixed(2);
+      document.getElementById('kpi-total-pv').textContent = t.totalPv.toLocaleString();
+      document.getElementById('kpi-opt-strings').textContent = `${t.totalOpt.toLocaleString()} Optimizers • ${t.totalStrings} Active Strings`;
+
+      const ratioStatusEl = document.getElementById('kpi-ratio-status');
+      if (t.dcAcRatio === 0) {
+        ratioStatusEl.textContent = 'ยังไม่มีแผง';
+      } else if (t.dcAcRatio < 1.0) {
+        ratioStatusEl.textContent = 'Under-sized';
+      } else if (t.dcAcRatio <= 1.35) {
+        ratioStatusEl.textContent = 'Optimal';
+      } else {
+        ratioStatusEl.textContent = 'High Oversize';
+      }
+
+      // 7-Row Engineering Summary Table
+      document.getElementById('sum-inverter-kw').textContent = t.totalAcKw.toFixed(1);
+      document.getElementById('sum-pv-kwp').textContent = t.totalPvKwp.toFixed(2);
+      document.getElementById('sum-dc-ac-ratio').textContent = t.dcAcRatio.toFixed(2);
+      document.getElementById('sum-pv-wp').textContent = t.pvWpLabel;
+      document.getElementById('sum-total-strings').textContent = t.totalStrings.toLocaleString();
+      document.getElementById('sum-total-opt').textContent = t.totalOpt.toLocaleString();
+      document.getElementById('sum-total-pv').textContent = t.totalPv.toLocaleString();
+
+      // Alert Status Pills on Summary Header
+      const pillsEl = document.getElementById('summary-alert-pills');
+      let pillsHtml = '';
+      if (t.kwpDiffInvCount > 0) {
+        pillsHtml += `<button type="button" onclick="switchTab('design')" class="no-print inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-[#7F1D1D] text-white border border-red-950 hover:bg-red-900 transition-colors">🚨 kWp/ST ต่างเกิน 2 kWp (${t.kwpDiffInvCount} Inv)</button>`;
+      }
+      if (t.overMaxCount > 0) {
+        pillsHtml += `<button type="button" onclick="switchTab('design')" class="no-print inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200 hover:bg-rose-200 transition-colors">🚨 เกิน Max kWp/ST (${t.overMaxCount})</button>`;
+      }
+      if (t.underMinCount > 0) {
+        pillsHtml += `<button type="button" onclick="switchTab('design')" class="no-print inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-orange-100 text-orange-700 border border-orange-200 hover:bg-orange-200 transition-colors">⚠️ ต่ำกว่า Min Opt (${t.underMinCount})</button>`;
+      }
+      if (t.oddPvCount > 0) {
+        pillsHtml += `<button type="button" onclick="switchTab('design')" class="no-print inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-orange-100 text-orange-700 border border-orange-200 hover:bg-orange-200 transition-colors">⚠️ แผงเลขคี่ (${t.oddPvCount})</button>`;
+      }
+      if (t.kwpDiffInvCount === 0 && t.overMaxCount === 0 && t.underMinCount === 0 && t.oddPvCount === 0) {
+        pillsHtml = `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ พิกัด String อยู่ในเกณฑ์ปกติ</span>`;
+      }
+      pillsEl.innerHTML = pillsHtml;
+
+      // Inverter Breakdown Table
+      const breakdownBody = document.getElementById('summary-inverter-breakdown');
+      breakdownBody.innerHTML = proj.inverters.map(inv => {
+        const s = calcInverterStats(inv);
+        let stBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ ปกติ</span>`;
+        if (s.hasKwpDiff) {
+          stBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#7F1D1D] text-white border border-red-950">Δ ${s.kwpDiff.toFixed(2)} kWp &gt; 2</span>`;
+        } else if (s.overMaxStrings.length > 0) {
+          stBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">เกิน Max (${s.overMaxStrings.length})</span>`;
+        } else if (s.underMinOptStrings.length > 0 || s.oddPvStrings.length > 0) {
+          const warnLabel = s.oddPvStrings.length > 0 && s.underMinOptStrings.length === 0
+            ? `แผงเลขคี่ (${s.oddPvStrings.length})`
+            : `แจ้งเตือน (${s.underMinOptStrings.length + s.oddPvStrings.length})`;
+          stBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-700 border border-orange-200">${warnLabel}</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-navy-50/50">
+            <td class="py-2.5 px-4 font-bold text-[#00194C]">${escapeHtml(inv.name)}</td>
+            <td class="py-2.5 px-4 text-slate-600">${escapeHtml(inv.location || '-')}</td>
+            <td class="py-2.5 px-4 text-slate-600">
+              <div class="font-medium text-[#00194C]">${escapeHtml(inv.inverterModel || '-')}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(inv.pvModel || '-')} (${inv.pvWp} W<sub>p</sub>)</div>
+            </td>
+            <td class="py-2.5 px-4 text-right font-mono font-semibold">${(parseFloat(inv.acPowerKw) || 0).toFixed(1)}</td>
+            <td class="py-2.5 px-4 text-center font-mono">${s.activeStrings} / ${inv.mpptCount * inv.inputsPerMppt}</td>
+            <td class="py-2.5 px-4 text-center font-mono">${s.totalOpt}</td>
+            <td class="py-2.5 px-4 text-center font-mono font-bold text-[#00194C]">${s.totalPv}</td>
+            <td class="py-2.5 px-4 text-right font-mono font-bold text-[#00194C]">${s.totalKwp.toFixed(2)}</td>
+            <td class="py-2.5 px-4 text-center font-mono font-bold">${s.dcAcRatio.toFixed(2)}</td>
+            <td class="py-2.5 px-4 text-center">${stBadge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. TAB 2: INVERTER & PV EQUIPMENT CONFIGURATION
+    // -----------------------------------------------------------------------
+    function renderEquipmentCards() {
+      const proj = getActiveProject();
+      const container = document.getElementById('inverter-cards-container');
+      if (!proj || !container) return;
+
+      container.innerHTML = proj.inverters.map((inv, idx) => {
+        const stats = calcInverterStats(inv);
+        const maxRecModules = (inv.maxKwpPerString > 0 && inv.pvWp > 0)
+          ? Math.floor((inv.maxKwpPerString * 1000) / inv.pvWp)
+          : null;
+
+        return `
+          <div class="bg-white rounded-3xl border border-navy-200 shadow-sm overflow-hidden">
+            <!-- Card Header -->
+            <div class="bg-[#00194C] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-white text-[#00194C] font-bold text-sm flex items-center justify-center font-mono">
+                  ${String(idx + 1).padStart(2, '0')}
+                </span>
+                <div>
+                  <div class="font-bold text-sm sm:text-base flex items-center gap-2">
+                    <span>${escapeHtml(inv.name)}</span>
+                    <span class="text-xs font-normal text-navy-200">• ${escapeHtml(inv.location || 'ไม่ระบุตำแหน่งติดตั้ง')}</span>
+                  </div>
+                  <div class="text-[11px] text-navy-200 font-mono">
+                    ${inv.mpptCount} MPPT × ${inv.inputsPerMppt} Input = ${inv.mpptCount * inv.inputsPerMppt} DC Inputs | DC/AC: ${stats.dcAcRatio.toFixed(2)}
+                  </div>
+                </div>
+              </div>
+
+              <div class="no-print flex items-center gap-2">
+                <button type="button" onclick="duplicateInverter(${inv.id})"
+                  class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors">
+                  คัดลอกชุดนี้
+                </button>
+                ${proj.inverters.length > 1 ? `
+                  <button type="button" onclick="confirmDeleteInverter(${inv.id})"
+                    class="px-3 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-semibold transition-colors">
+                    ลบ
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- 3-Column Equipment Form Grid -->
+            <div class="p-5 grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <!-- Column 1: Inverter & MPPT Configuration -->
+              <div class="rounded-2xl bg-navy-50/60 border border-navy-200 p-4 space-y-3">
+                <div class="flex items-center justify-between border-b border-navy-200 pb-2">
+                  <span class="font-bold text-xs sm:text-sm text-[#00194C]">1. ข้อมูล Inverter &amp; MPPT</span>
+                  <span class="text-[11px] font-mono text-navy-500">AC / DC Input</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">ชื่อ Inverter</label>
+                    <input type="text" value="${escapeHtml(inv.name)}"
+                      onchange="updateInverterField(${inv.id}, 'name', this.value)"
+                      class="w-full px-3 py-2 rounded-xl border border-navy-200 bg-white text-xs sm:text-sm font-semibold text-[#00194C] focus:outline-none focus:ring-2 focus:ring-[#00194C]/30" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">พิกัด AC (kW)</label>
+                    <input type="number" step="0.1" min="0" value="${inv.acPowerKw}"
+                      onchange="updateInverterField(${inv.id}, 'acPowerKw', parseFloat(this.value) || 0)"
+                      class="w-full px-3 py-2 rounded-xl border border-navy-200 bg-white text-xs sm:text-sm font-mono font-bold text-[#00194C] focus:outline-none focus:ring-2 focus:ring-[#00194C]/30" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">ตำแหน่งติดตั้งของ Inverter (Location)</label>
+                  <input type="text" value="${escapeHtml(inv.location || '')}" placeholder="เช่น ห้องไฟฟ้า MDB อาคาร 1"
+                    onchange="updateInverterField(${inv.id}, 'location', this.value)"
+                    class="w-full px-3 py-2 rounded-xl border border-navy-200 bg-white text-xs sm:text-sm text-[#00194C] focus:outline-none focus:ring-2 focus:ring-[#00194C]/30" />
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">รุ่น Inverter (Model)</label>
+                  <input type="text" value="${escapeHtml(inv.inverterModel || '')}"
+                    onchange="updateInverterField(${inv.id}, 'inverterModel', this.value)"
+                    class="w-full px-3 py-2 rounded-xl border border-navy-200 bg-white text-xs sm:text-sm text-[#00194C] focus:outline-none focus:ring-2 focus:ring-[#00194C]/30" />
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">จำนวน MPPT (1–12)</label>
+                    <input type="number" min="1" max="12" value="${inv.mpptCount}"
+                      onchange="updateInverterTopology(${inv.id}, 'mpptCount', this.value)"
+                      class="w-full px-3 py-2 rounded-xl border border-navy-200 bg-white text-xs sm:text-sm font-mono font-bold text-center text-[#00194C] focus:outline-none focus:ring-2 focus:ring-[#00194C]/30" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Input / MPPT (1–6)</label>
+                    <input type="number" min="1" max="6" value="${inv.inputsPerMppt}"
+                      onchange="updateInverterTopology(${inv.id}, 'inputsPerMppt', this.value)"
+                      class="w-full px-3 py-2 rounded-xl border border-navy-200 bg-white text-xs sm:text-sm font-mono font-bold text-center text-[#00194C] focus:outline-none focus:ring-2 focus:ring-[#00194C]/30" />
+                  </div>
+                </div>
+
+                <div class="pt-1">
+                  <label class="block text-[11px] font-bold text-rose-700 mb-1">
+                    Max kW<sub>p</sub> / String (แจ้งเตือนสีแดงเมื่อเกิน)
+                  </label>
+                  <div class="relative">
+                    <input type="number" step="0.1" min="0" value="${inv.maxKwpPerString}"
+                      onchange="updateInverterField(${inv.id}, 'maxKwpPerString', Math.max(0, parseFloat(this.value) || 0))"
+                      class="w-full px-3 py-2 pr-16 rounded-xl border border-rose-300 bg-rose-50/40 text-xs sm:text-sm font-mono font-bold text-rose-800 focus:outline-none focus:ring-2 focus:ring-rose-300" />
+                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono text-rose-600">kW<sub>p</sub>/ST</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Column 2: PV Module Configuration -->
+              <div class="rounded-2xl bg-navy-50/60 border border-navy-200 p-4 space-y-3">
+                <div class="flex items-center justify-between border-b border-navy-200 pb-2">
+                  <span class="font-bold text-xs sm:text-sm text-[#00194C]">2. ข้อมูลแผงโซลาร์เซลล์ (PV Module)</span>
+                  <span class="text-[11px] font-mono text-navy-500">DC Source</span>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">รุ่นแผง PV (PV Module Model)</label>
+                  <input type="text" value="${escapeHtml(inv.pvModel || '')}"
+                    onchange="updateInverterField(${inv.id}, 'pvModel', this.value)"
+                    class="w-full px-3 py-2 rounded-xl border border-navy-200 bg-white text-xs sm:text-sm text-[#00194C] focus:outline-none focus:ring-2 focus:ring-[#00194C]/30" />
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">กำลังไฟฟ้าต่อแผง (W<sub>p</sub>)</label>
+                  <div class="relative">
+                    <input type="number" step="1" min="1" value="${inv.pvWp}"
+                      onchange="updateInverterField(${inv.id}, 'pvWp', Math.max(1, parseFloat(this.value) || 0))"
+                      class="w-full px-3 py-2 pr-12 rounded-xl border border-navy-200 bg-white text-xs sm:text-sm font-mono font-bold text-[#00194C] focus:outline-none focus:ring-2 focus:ring-[#00194C]/30" />
+                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono text-slate-500">W<sub>p</sub></span>
+                  </div>
+                </div>
+
+                <div class="rounded-xl bg-white border border-navy-200 p-3 space-y-1.5 text-xs">
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">กำลังไฟฟ้าต่อ String ปัจจุบัน:</span>
+                    <span class="font-mono font-bold text-[#00194C]">${stats.totalKwp.toFixed(2)} kW<sub>p</sub> รวม</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">จำนวนแผงสูงสุดที่ไม่เกิน Max kW<sub>p</sub>:</span>
+                    <span class="font-mono font-bold text-navy-600">
+                      ${maxRecModules !== null ? `≤ ${maxRecModules} แผง/ST` : 'ไม่จำกัด'}
+                    </span>
+                  </div>
+                  <div class="text-[11px] text-slate-400 pt-1 border-t border-navy-100">
+                    * หมายเหตุ: หากใส่จำนวนแผงเป็นเลขคี่ ระบบจะแจ้งเตือนแถบสีส้มในตารางออกแบบ
+                  </div>
+                </div>
+              </div>
+
+              <!-- Column 3: Power Optimizer Configuration -->
+              <div class="rounded-2xl bg-navy-50/60 border border-navy-200 p-4 space-y-3">
+                <div class="flex items-center justify-between border-b border-navy-200 pb-2">
+                  <span class="font-bold text-xs sm:text-sm text-[#00194C]">3. ข้อมูล Power Optimizer</span>
+                  <span class="text-[11px] font-mono text-navy-500">MLPE</span>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">รุ่น Optimizer (Model)</label>
+                  <input type="text" value="${escapeHtml(inv.optModel || '')}"
+                    ${inv.optRatio === 'none' ? 'disabled' : ''}
+                    onchange="updateInverterField(${inv.id}, 'optModel', this.value)"
+                    class="w-full px-3 py-2 rounded-xl border border-navy-200 bg-white disabled:bg-slate-100 disabled:text-slate-400 text-xs sm:text-sm text-[#00194C] focus:outline-none focus:ring-2 focus:ring-[#00194C]/30" />
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">อัตราส่วนแผง / Optimizer</label>
+                  <div class="grid grid-cols-3 gap-2">
+                    ${[
+                      { val: '1:1', label: '1 : 1' },
+                      { val: '2:1', label: '2 : 1' },
+                      { val: 'none', label: 'ไม่ใช้' },
+                    ].map(opt => `
+                      <button type="button" onclick="updateInverterField(${inv.id}, 'optRatio', '${opt.val}')"
+                        class="py-2 px-2 rounded-xl text-xs font-bold border transition-all ${
+                          inv.optRatio === opt.val
+                            ? 'bg-[#00194C] text-white border-[#00194C] shadow-xs'
+                            : 'bg-white text-[#00194C] border-navy-200 hover:bg-navy-50'
+                        }">
+                        ${opt.label}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="pt-1">
+                  <label class="block text-[11px] font-bold text-orange-700 mb-1">
+                    Min Optimizer / String (แจ้งเตือนสีส้มเมื่อต่ำกว่า)
+                  </label>
+                  <div class="relative">
+                    <input type="number" step="1" min="0" value="${inv.minOptPerString}"
+                      ${inv.optRatio === 'none' ? 'disabled' : ''}
+                      onchange="updateInverterField(${inv.id}, 'minOptPerString', Math.max(0, parseInt(this.value, 10) || 0))"
+                      class="w-full px-3 py-2 pr-16 rounded-xl border border-orange-300 bg-orange-50/40 disabled:bg-slate-100 disabled:border-slate-200 disabled:text-slate-400 text-xs sm:text-sm font-mono font-bold text-orange-800 focus:outline-none focus:ring-2 focus:ring-orange-300" />
+                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono text-orange-600">Opt/ST</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateInverterField(invId, field, value) {
+      const proj = getActiveProject();
+      const inv = proj?.inverters.find(i => i.id === invId);
+      if (!inv) return;
+      inv[field] = value;
+      renderAll();
+    }
+
+    function updateInverterTopology(invId, field, rawVal) {
+      const proj = getActiveProject();
+      const inv = proj?.inverters.find(i => i.id === invId);
+      if (!inv) return;
+
+      const minVal = 1;
+      const maxVal = field === 'mpptCount' ? 12 : 6;
+      const val = Math.max(minVal, Math.min(maxVal, parseInt(rawVal, 10) || minVal));
+      inv[field] = val;
+
+      const newLen = inv.mpptCount * inv.inputsPerMppt;
+      const nextStrings = new Array(newLen).fill(0);
+      for (let i = 0; i < Math.min(inv.strings.length, newLen); i++) {
+        nextStrings[i] = inv.strings[i];
+      }
+      inv.strings = nextStrings;
+      renderAll();
+    }
+
+    function addInverter() {
+      const proj = getActiveProject();
+      if (!proj) return;
+      const nextIdx = proj.inverters.length + 1;
+      proj.inverters.push(createDefaultInverter(nextIdx));
+      renderAll();
+      showToast(`เพิ่ม Inverter ${String(nextIdx).padStart(2, '0')} เรียบร้อยแล้ว`, 'success');
+    }
+
+    function duplicateInverter(invId) {
+      const proj = getActiveProject();
+      const orig = proj?.inverters.find(i => i.id === invId);
+      if (!orig) return;
+      const copy = JSON.parse(JSON.stringify(orig));
+      const nextIdx = proj.inverters.length + 1;
+      copy.id = Date.now() + Math.floor(Math.random() * 10000);
+      copy.name = `Inverter ${String(nextIdx).padStart(2, '0')}`;
+      proj.inverters.push(copy);
+      renderAll();
+      showToast(`คัดลอก ${orig.name} เป็น ${copy.name} แล้ว`, 'success');
+    }
+
+    function confirmDeleteInverter(invId) {
+      const proj = getActiveProject();
+      if (!proj || proj.inverters.length <= 1) return;
+      const inv = proj.inverters.find(i => i.id === invId);
+      if (!inv) return;
+
+      openConfirmModal(
+        'ยืนยันการลบ Inverter',
+        `คุณต้องการลบ "${inv.name}" ออกจากโครงการนี้ใช่หรือไม่?`,
+        () => {
+          proj.inverters = proj.inverters.filter(i => i.id !== invId);
+          renderAll();
+          showToast(`ลบ ${inv.name} เรียบร้อยแล้ว`, 'info');
+        }
+      );
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. TAB 3: DESIGN TABLE (WITH TOP SUMMARY BAR, MPPT COLORS & ALERTS)
+    // -----------------------------------------------------------------------
+    function renderDesignTable() {
+      const proj = getActiveProject();
+      const container = document.getElementById('design-tables-container');
+      if (!proj || !container) return;
+
+      const totals = calcSystemTotals(proj.inverters);
+      const grandBar = document.getElementById('design-grand-total-bar');
+      if (proj.inverters.length > 1) {
+        grandBar.classList.remove('hidden');
+        document.getElementById('gt-ac-kw').textContent = totals.totalAcKw.toFixed(1);
+        document.getElementById('gt-strings').textContent = totals.totalStrings;
+        document.getElementById('gt-opt').textContent = totals.totalOpt;
+        document.getElementById('gt-pv').textContent = totals.totalPv;
+        document.getElementById('gt-dc-kwp').textContent = totals.totalPvKwp.toFixed(2);
+        document.getElementById('gt-ratio').textContent = totals.dcAcRatio.toFixed(2);
+      } else {
+        grandBar.classList.add('hidden');
+      }
+
+      const allKwpDiff = [];
+      const allOverMax = [];
+      const allUnderMin = [];
+      const allOddPv = [];
+
+      container.innerHTML = proj.inverters.map(inv => {
+        const stats = calcInverterStats(inv);
+        const totalRows = inv.mpptCount * inv.inputsPerMppt;
+        const maxKwp = parseFloat(inv.maxKwpPerString) || 0;
+        const minOpt = parseInt(inv.minOptPerString, 10) || 0;
+        const pvWp = parseFloat(inv.pvWp) || 0;
+        const kwpDiffIdxSet = new Set(stats.kwpDiffStrings.map(d => d.idx));
+
+        if (stats.hasKwpDiff) {
+          const stLabels = stats.kwpDiffStrings.map(d => `ST-${d.st} (${d.kwp.toFixed(2)} kWp)`).join(', ');
+          allKwpDiff.push(`${inv.name}: ต่ำสุด ${stats.minStringKwp.toFixed(2)} vs สูงสุด ${stats.maxStringKwp.toFixed(2)} kWp (ต่างกัน ${stats.kwpDiff.toFixed(2)} kWp) → [${stLabels}]`);
+        }
+        stats.overMaxStrings.forEach(s => {
+          allOverMax.push(`${inv.name} ST-${s.st} (${s.kwp.toFixed(2)} > ${s.maxKwp.toFixed(1)} kWp)`);
+        });
+        stats.underMinOptStrings.forEach(s => {
+          allUnderMin.push(`${inv.name} ST-${s.st} (${s.opt} < ${s.minOpt} Opt)`);
+        });
+        stats.oddPvStrings.forEach(s => {
+          allOddPv.push(`${inv.name} ST-${s.st} (${s.pv} แผง)`);
+        });
+
+        let rowsHtml = '';
+
+        for (let m = 0; m < inv.mpptCount; m++) {
+          const mpptColor = getMpptColor(m);
+          const mpptLabel = `MPPT ${String(m + 1).padStart(2, '0')}`;
+
+          for (let inp = 0; inp < inv.inputsPerMppt; inp++) {
+            const stIdx = m * inv.inputsPerMppt + inp;
+            const pv = parseInt(inv.strings[stIdx], 10) || 0;
+            const opt = calcOptimizerCount(pv, inv.optRatio);
+            const kwp = (pv * pvWp) / 1000;
+
+            const isKwpDiff = pv > 0 && kwpDiffIdxSet.has(stIdx);
+            const isOverMax = pv > 0 && maxKwp > 0 && kwp > maxKwp + 1e-6;
+            const isUnderMin = pv > 0 && inv.optRatio !== 'none' && minOpt > 0 && opt < minOpt;
+            const isOddPv = pv > 0 && pv % 2 !== 0;
+            const isOrangeWarn = isUnderMin || isOddPv;
+
+            // Background & Text styles: Dark Red (Diff > 2 kWp) > Red (Over Max) > Orange > MPPT distinct color
+            let cellBgStyle = `background-color: ${mpptColor.rowBg};`;
+            let stTextStyle = `color: ${mpptColor.text};`;
+            if (isKwpDiff) {
+              cellBgStyle = 'background-color: #FEE2E2;';
+              stTextStyle = 'color: #7F1D1D;';
+            } else if (isOverMax) {
+              cellBgStyle = 'background-color: #FFF1F2;';
+              stTextStyle = 'color: #BE123C;';
+            } else if (isOrangeWarn) {
+              cellBgStyle = 'background-color: #FFF7ED;';
+              stTextStyle = 'color: #C2410C;';
+            }
+
+            rowsHtml += `<tr class="border-b border-navy-100">`;
+
+            // Col 1 & 2: INVERTER & AC Power Rated (rowspan on very first row)
+            if (stIdx === 0) {
+              rowsHtml += `
+                <td rowspan="${totalRows}" class="py-3 px-4 bg-white border-r border-navy-200 align-middle text-center w-44">
+                  <div class="font-bold text-sm sm:text-base text-[#00194C]">${escapeHtml(inv.name)}</div>
+                  <div class="text-[11px] font-medium text-navy-600 mt-0.5">${escapeHtml(inv.location || 'ไม่ระบุตำแหน่ง')}</div>
+                  <div class="text-[11px] text-slate-400 mt-1">${escapeHtml(inv.inverterModel || '')}</div>
+                  <div class="text-[10px] text-slate-400">${escapeHtml(inv.pvModel || '')} (${pvWp} W<sub>p</sub>)</div>
+                  <div class="no-print mt-2.5 pt-2 border-t border-navy-100">
+                    <label class="block text-[10px] font-semibold text-rose-700 mb-1">Max kW<sub>p</sub>/ST</label>
+                    <input type="number" step="0.1" min="0" value="${inv.maxKwpPerString}"
+                      onchange="updateInverterField(${inv.id}, 'maxKwpPerString', Math.max(0, parseFloat(this.value) || 0))"
+                      class="w-20 mx-auto px-2 py-1 rounded-lg border border-rose-200 bg-rose-50/40 text-center font-mono font-bold text-xs text-rose-800 focus:outline-none focus:ring-1 focus:ring-rose-400" />
+                  </div>
+                </td>
+                <td rowspan="${totalRows}" class="py-3 px-3 bg-white border-r border-navy-200 align-middle text-center font-mono font-bold text-sm sm:text-base text-[#00194C] w-28">
+                  ${(parseFloat(inv.acPowerKw) || 0).toFixed(1)}
+                </td>
+              `;
+            }
+
+            // Col 3: MPPT (rowspan per MPPT with distinct MPPT color)
+            if (inp === 0) {
+              rowsHtml += `
+                <td rowspan="${inv.inputsPerMppt}"
+                    style="background-color: ${mpptColor.bg}; color: ${mpptColor.text}; border-left: 4px solid ${mpptColor.accent};"
+                    class="py-3 px-3 border-r border-navy-200 align-middle text-center font-bold text-xs sm:text-sm whitespace-nowrap w-28">
+                  <div class="inline-flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${mpptColor.accent};"></span>
+                    <span>${mpptLabel}</span>
+                  </div>
+                </td>
+              `;
+            }
+
+            // Col 4: DC input (ST-1, ST-2...)
+            const orangeReason = [
+              isUnderMin ? `ต่ำกว่า Min Optimizer (${minOpt})` : '',
+              isOddPv ? 'จำนวนแผงเป็นเลขคี่' : '',
+            ].filter(Boolean).join(' และ ');
+
+            rowsHtml += `
+              <td class="py-2 px-3 text-center font-mono text-xs sm:text-sm font-semibold border-r border-navy-100 whitespace-nowrap"
+                  style="${cellBgStyle} ${stTextStyle}">
+                <span>ST-${stIdx + 1}</span>
+                ${isKwpDiff ? `<span class="ml-1 inline-block w-2.5 h-2.5 rounded-full bg-[#7F1D1D]" title="ค่า kWp/ST ต่างกันเกิน 2 kWp"></span>` : ''}
+                ${!isKwpDiff && isOverMax ? `<span class="ml-1 inline-block w-2 h-2 rounded-full bg-rose-600" title="เกิน Max kWp/ST"></span>` : ''}
+                ${!isKwpDiff && !isOverMax && isOrangeWarn ? `<span class="ml-1 inline-block w-2 h-2 rounded-full bg-orange-500" title="${orangeReason}"></span>` : ''}
+              </td>
+            `;
+
+            // Col 5: Optimizer (Units)
+            rowsHtml += `
+              <td class="py-2 px-3 text-center font-mono text-xs sm:text-sm border-r border-navy-100" style="${cellBgStyle}">
+                ${pv > 0 && inv.optRatio !== 'none'
+                  ? `<div class="font-bold ${isKwpDiff ? 'text-[#7F1D1D]' : isOrangeWarn ? 'text-orange-700' : 'text-[#00194C]'}">${opt}</div>`
+                  : `<span class="text-slate-400">-</span>`}
+                ${isUnderMin
+                  ? `<div class="text-[10px] font-sans font-bold text-orange-700 bg-orange-100 border border-orange-300 rounded px-1.5 py-0.5 mt-0.5 inline-block">ต่ำกว่า Min ${minOpt}</div>`
+                  : ''}
+              </td>
+            `;
+
+            // Col 6: PV (Modules) — Interactive Stepper on Screen, Clean Number on Print
+            const inputBorderClass = isKwpDiff
+              ? 'border-[#7F1D1D] bg-[#FEF2F2] text-[#7F1D1D] ring-2 ring-[#7F1D1D]/30'
+              : isOverMax
+                ? 'border-rose-400 bg-rose-50 text-rose-700 ring-1 ring-rose-300'
+                : isOrangeWarn
+                  ? 'border-orange-400 bg-orange-50 text-orange-700 ring-1 ring-orange-300'
+                  : 'border-navy-200 bg-white text-[#00194C]';
+
+            rowsHtml += `
+              <td class="py-2 px-3 text-center border-r border-navy-100" style="${cellBgStyle}">
+                <div class="no-print inline-flex items-center justify-center gap-1">
+                  <button type="button" onclick="stepStringPv(${inv.id}, ${stIdx}, -1)" aria-label="ลดจำนวนแผง"
+                    class="w-7 h-7 rounded-lg border border-navy-200 bg-white hover:bg-navy-100 text-[#00194C] font-bold flex items-center justify-center transition-colors active:scale-95">−</button>
+                  <input type="number" min="0" max="100" value="${pv}"
+                    onchange="setStringPv(${inv.id}, ${stIdx}, this.value)"
+                    class="w-14 h-7 rounded-lg border text-center font-mono font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#00194C]/30 ${inputBorderClass}" />
+                  <button type="button" onclick="stepStringPv(${inv.id}, ${stIdx}, 1)" aria-label="เพิ่มจำนวนแผง"
+                    class="w-7 h-7 rounded-lg border border-navy-200 bg-white hover:bg-navy-100 text-[#00194C] font-bold flex items-center justify-center transition-colors active:scale-95">+</button>
+                </div>
+                <span class="print-only hidden font-mono font-bold ${isKwpDiff ? 'text-[#7F1D1D]' : isOverMax ? 'text-rose-700' : isOrangeWarn ? 'text-orange-700' : 'text-[#00194C]'}">
+                  ${pv > 0 ? pv : '-'}
+                </span>
+                ${isOddPv
+                  ? `<div class="text-[10px] font-sans font-bold text-orange-700 bg-orange-100 border border-orange-300 rounded px-1.5 py-0.5 mt-1 block w-fit mx-auto">จำนวนแผงเลขคี่</div>`
+                  : ''}
+              </td>
+            `;
+
+            // Col 7: kWp / String
+            rowsHtml += `
+              <td class="py-2 px-3 text-center font-mono text-xs sm:text-sm border-r border-navy-200" style="${cellBgStyle}">
+                ${pv > 0
+                  ? `<div class="font-bold ${isKwpDiff ? 'text-[#7F1D1D]' : isOverMax ? 'text-rose-700' : 'text-[#00194C]'}">${kwp.toFixed(2)}</div>`
+                  : `<span class="text-slate-400">-</span>`}
+                ${isKwpDiff
+                  ? `<div class="text-[10px] font-sans font-bold text-white bg-[#7F1D1D] border border-red-950 rounded px-1.5 py-0.5 mt-0.5 inline-block">ต่างเกิน 2 kW<sub>p</sub> (Δ ${stats.kwpDiff.toFixed(2)})</div>`
+                  : ''}
+                ${isOverMax
+                  ? `<div class="text-[10px] font-sans font-bold text-rose-700 bg-rose-100 border border-rose-300 rounded px-1.5 py-0.5 mt-0.5 inline-block">เกิน Max ${maxKwp.toFixed(1)} kW<sub>p</sub></div>`
+                  : ''}
+              </td>
+            `;
+
+            // Col 8: DC/AC Ratio (rowspan on very first row)
+            if (stIdx === 0) {
+              rowsHtml += `
+                <td rowspan="${totalRows}" class="py-3 px-3 bg-white align-middle text-center font-mono font-bold text-base text-[#00194C] w-28">
+                  ${stats.dcAcRatio.toFixed(2)}
+                </td>
+              `;
+            }
+
+            rowsHtml += `</tr>`;
+          }
+        }
+
+        const defaultFill = maxKwp > 0 && pvWp > 0
+          ? Math.max(1, Math.min(30, Math.floor((maxKwp * 1000) / pvWp)))
+          : 20;
+
+        return `
+          <div class="bg-white rounded-3xl border border-navy-200 shadow-sm overflow-hidden">
+            <!-- Quick Action Toolbar for this Inverter -->
+            <div class="no-print bg-navy-50 px-5 py-2.5 border-b border-navy-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-bold text-[#00194C]">${escapeHtml(inv.name)}</span>
+                <span class="text-slate-400">|</span>
+                <span class="text-slate-600">ตำแหน่ง: <strong>${escapeHtml(inv.location || '-')}</strong></span>
+                ${stats.hasKwpDiff ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#7F1D1D] text-white">🚨 kWp/ST ต่างกัน ${stats.kwpDiff.toFixed(2)} kWp (&gt; 2 kWp)</span>` : ''}
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <span class="text-slate-500 hidden sm:inline">ตั้งค่าด่วน:</span>
+                <input type="number" id="fill-val-${inv.id}" min="0" max="100" value="${defaultFill}"
+                  class="w-14 px-2 py-1 rounded-lg border border-navy-200 bg-white text-center font-mono font-bold text-[#00194C]" />
+                <button type="button" onclick="fillAllStrings(${inv.id})"
+                  class="px-3 py-1 rounded-lg bg-[#00194C] hover:bg-navy-700 text-white font-semibold transition-colors">
+                  เติมทั้งหมด
+                </button>
+                <button type="button" onclick="clearAllStrings(${inv.id})"
+                  class="px-3 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-navy-200 font-semibold transition-colors">
+                  ล้างค่า
+                </button>
+              </div>
+            </div>
+
+            <!-- Per-Inverter Top Summary Strip (Above Table) -->
+            <div class="bg-[#0F2E63] text-white px-5 py-3 border-b border-navy-700 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+                <span class="px-2 py-0.5 rounded-md bg-white/15 text-amber-300 font-mono text-[11px]">SUMMARY</span>
+                <span>สรุปรวม ${escapeHtml(inv.name)}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 sm:gap-5 font-mono text-xs sm:text-sm">
+                <div>AC: <strong class="text-amber-300">${(parseFloat(inv.acPowerKw) || 0).toFixed(1)}</strong> kW</div>
+                <div>Strings: <strong class="text-amber-300">${stats.activeStrings}</strong>/${totalRows}</div>
+                <div>Opt: <strong class="text-amber-300">${stats.totalOpt}</strong> Units</div>
+                <div>PV: <strong class="text-amber-300">${stats.totalPv}</strong> Units</div>
+                <div>DC: <strong class="text-amber-300">${stats.totalKwp.toFixed(2)}</strong> kW<sub>p</sub></div>
+                <div class="px-2.5 py-0.5 rounded-lg bg-white text-[#00194C] font-bold">
+                  DC/AC: ${stats.dcAcRatio.toFixed(2)}
+                </div>
+              </div>
+            </div>
+
+            <!-- String Configuration Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm border-collapse">
+                <thead>
+                  <tr class="bg-[#00194C] text-white">
+                    <th class="py-3 px-4 text-center font-bold border-r border-navy-700">INVERTER</th>
+                    <th class="py-3 px-3 text-center font-bold border-r border-navy-700">AC Power<br/><span class="text-[11px] font-normal text-navy-200">(kW)</span></th>
+                    <th class="py-3 px-3 text-center font-bold border-r border-navy-700">MPPT</th>
+                    <th class="py-3 px-3 text-center font-bold border-r border-navy-700">DC input</th>
+                    <th class="py-3 px-3 text-center font-bold border-r border-navy-700">Optimizer<br/><span class="text-[11px] font-normal text-navy-200">(Units)</span></th>
+                    <th class="py-3 px-3 text-center font-bold border-r border-navy-700">PV<br/><span class="text-[11px] font-normal text-navy-200">(Modules)</span></th>
+                    <th class="py-3 px-3 text-center font-bold border-r border-navy-700">kW<sub>p</sub> / String</th>
+                    <th class="py-3 px-3 text-center font-bold">DC/AC Ratio</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rowsHtml}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Update Global Alert Banners at top of Design Tab
+      const darkRedBox = document.getElementById('design-alert-darkred');
+      const darkRedList = document.getElementById('design-alert-darkred-list');
+      if (allKwpDiff.length > 0) {
+        darkRedBox.classList.remove('hidden');
+        darkRedList.textContent = allKwpDiff.join('  •  ');
+      } else {
+        darkRedBox.classList.add('hidden');
+      }
+
+      const redBox = document.getElementById('design-alert-red');
+      const redList = document.getElementById('design-alert-red-list');
+      if (allOverMax.length > 0) {
+        redBox.classList.remove('hidden');
+        redList.textContent = allOverMax.join('  •  ');
+      } else {
+        redBox.classList.add('hidden');
+      }
+
+      const orangeBox = document.getElementById('design-alert-orange');
+      const orangeList = document.getElementById('design-alert-orange-list');
+      if (allUnderMin.length > 0) {
+        orangeBox.classList.remove('hidden');
+        orangeList.textContent = allUnderMin.join('  •  ');
+      } else {
+        orangeBox.classList.add('hidden');
+      }
+
+      const oddBox = document.getElementById('design-alert-odd');
+      const oddList = document.getElementById('design-alert-odd-list');
+      if (allOddPv.length > 0) {
+        oddBox.classList.remove('hidden');
+        oddList.textContent = allOddPv.join('  •  ');
+      } else {
+        oddBox.classList.add('hidden');
+      }
+    }
+
+    function stepStringPv(invId, stIdx, delta) {
+      const proj = getActiveProject();
+      const inv = proj?.inverters.find(i => i.id === invId);
+      if (!inv) return;
+      const current = parseInt(inv.strings[stIdx], 10) || 0;
+      setStringPv(invId, stIdx, current + delta);
+    }
+
+    function setStringPv(invId, stIdx, value) {
+      const proj = getActiveProject();
+      const inv = proj?.inverters.find(i => i.id === invId);
+      if (!inv) return;
+      const pv = Math.max(0, Math.min(100, parseInt(value, 10) || 0));
+      inv.strings[stIdx] = pv;
+      renderAll();
+
+      const stats = calcInverterStats(inv);
+      if (stats.hasKwpDiff) {
+        showToast(`เตือนสีแดงเข้ม: ${inv.name} มีค่า kWp/ST ต่างกัน ${stats.kwpDiff.toFixed(2)} kWp (เกิน 2 kWp)`, 'darkred');
+      } else if (pv > 0) {
+        const kwp = (pv * (parseFloat(inv.pvWp) || 0)) / 1000;
+        const maxKwp = parseFloat(inv.maxKwpPerString) || 0;
+        const opt = calcOptimizerCount(pv, inv.optRatio);
+        const minOpt = parseInt(inv.minOptPerString, 10) || 0;
+        const isOddPv = pv % 2 !== 0;
+
+        if (maxKwp > 0 && kwp > maxKwp + 1e-6) {
+          showToast(`เตือนสีแดง: ${inv.name} ST-${stIdx + 1} มีค่า ${kwp.toFixed(2)} kWp เกิน Max ${maxKwp.toFixed(1)} kWp/ST`, 'error');
+        } else if (inv.optRatio !== 'none' && minOpt > 0 && opt < minOpt && isOddPv) {
+          showToast(`เตือนสีส้ม: ${inv.name} ST-${stIdx + 1} ใส่แผงเลขคี่ (${pv} แผง) และ Optimizer ต่ำกว่าขั้นต่ำ (${opt}/${minOpt})`, 'warning');
+        } else if (isOddPv) {
+          showToast(`เตือนสีส้ม: ${inv.name} ST-${stIdx + 1} ใส่จำนวนแผงเป็นเลขคี่ (${pv} แผง)`, 'warning');
+        } else if (inv.optRatio !== 'none' && minOpt > 0 && opt < minOpt) {
+          showToast(`เตือนสีส้ม: ${inv.name} ST-${stIdx + 1} มี ${opt} Optimizer ต่ำกว่าขั้นต่ำ (${minOpt} Opt)`, 'warning');
+        }
+      }
+    }
+
+    function fillAllStrings(invId) {
+      const proj = getActiveProject();
+      const inv = proj?.inverters.find(i => i.id === invId);
+      if (!inv) return;
+      const inputEl = document.getElementById(`fill-val-${invId}`);
+      const val = Math.max(0, Math.min(100, parseInt(inputEl?.value, 10) || 0));
+      inv.strings = inv.strings.map(() => val);
+      renderAll();
+
+      if (val > 0) {
+        const stats = calcInverterStats(inv);
+        if (stats.overMaxStrings.length > 0) {
+          showToast(`เตือนสีแดง: เติม ${val} แผง/ST ทำให้กำลังไฟเกิน Max ${inv.maxKwpPerString.toFixed(1)} kWp/ST`, 'error');
+        } else if (stats.oddPvStrings.length > 0) {
+          showToast(`เตือนสีส้ม: เติม ${val} แผง/ST ซึ่งเป็นจำนวนแผงเลขคี่ทุก String`, 'warning');
+        } else if (stats.underMinOptStrings.length > 0) {
+          showToast(`เตือนสีส้ม: เติม ${val} แผง/ST ทำให้ Optimizer ต่ำกว่าขั้นต่ำ (${inv.minOptPerString} Opt)`, 'warning');
+        } else {
+          showToast(`เติม ${val} แผงครบทุก String ใน ${inv.name} แล้ว`, 'success');
+        }
+      }
+    }
+
+    function clearAllStrings(invId) {
+      const proj = getActiveProject();
+      const inv = proj?.inverters.find(i => i.id === invId);
+      if (!inv) return;
+      inv.strings = inv.strings.map(() => 0);
+      renderAll();
+      showToast(`ล้างค่าจำนวนแผงทั้งหมดใน ${inv.name} แล้ว`, 'info');
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. TAB 4: SINGLE-LINE WIRING DIAGRAM (SVG VECTOR)
+    // -----------------------------------------------------------------------
+    function renderWiringDiagram() {
+      const proj = getActiveProject();
+      const container = document.getElementById('wiring-diagrams-container');
+      const hideEmpty = document.getElementById('wiring-hide-empty')?.checked || false;
+      if (!proj || !container) return;
+
+      container.innerHTML = proj.inverters.map(inv => {
+        const stats = calcInverterStats(inv);
+        const maxKwp = parseFloat(inv.maxKwpPerString) || 0;
+        const minOpt = parseInt(inv.minOptPerString, 10) || 0;
+        const pvWp = parseFloat(inv.pvWp) || 0;
+        const kwpDiffIdxSet = new Set(stats.kwpDiffStrings.map(d => d.idx));
+
+        // Group strings by MPPT
+        const groups = [];
+        for (let m = 0; m < inv.mpptCount; m++) {
+          const items = [];
+          for (let inp = 0; inp < inv.inputsPerMppt; inp++) {
+            const stIdx = m * inv.inputsPerMppt + inp;
+            const pv = parseInt(inv.strings[stIdx], 10) || 0;
+            if (!hideEmpty || pv > 0) {
+              items.push({ stIdx, pv });
+            }
+          }
+          if (items.length > 0) {
+            groups.push({ mpptIdx: m, items });
+          }
+        }
+
+        const totalVisibleRows = groups.reduce((acc, g) => acc + g.items.length, 0);
+
+        if (totalVisibleRows === 0) {
+          return `
+            <div class="bg-white rounded-3xl border border-navy-200 p-8 text-center space-y-2 shadow-sm">
+              <div class="font-bold text-[#00194C]">${escapeHtml(inv.name)} — ไม่มี String ที่ใช้งานอยู่</div>
+              <p class="text-xs text-slate-500">ยกเลิกตัวเลือก "ซ่อนช่อง Input ที่ไม่ได้ใช้งาน" หรือเพิ่มจำนวนแผงในตารางออกแบบ</p>
+            </div>
+          `;
+        }
+
+        // SVG Geometry Constants
+        const rowH = 58;
+        const groupGap = 14;
+        const topPad = 28;
+        const bottomPad = 28;
+        const svgWidth = 1040;
+        const svgHeight = topPad + bottomPad + totalVisibleRows * rowH + Math.max(0, groups.length - 1) * groupGap;
+
+        const invX = 24;
+        const invW = 195;
+        const invY = Math.max(24, (svgHeight - 210) / 2);
+        const invH = Math.min(svgHeight - 48, 210);
+
+        const mpptX = 275;
+        const mpptW = 105;
+        const stBadgeX = 435;
+        const pvBoxX = 535;
+        const pvBoxW = 290;
+        const capX = 845;
+        const capW = 170;
+
+        let svgBody = '';
+        let currentY = topPad;
+
+        groups.forEach(g => {
+          const mpptColor = getMpptColor(g.mpptIdx);
+          const groupH = g.items.length * rowH - 8;
+          const groupCenterY = currentY + groupH / 2;
+          const invRightY = invY + invH / 2;
+
+          // Wire from Inverter to MPPT Box
+          svgBody += `
+            <path d="M ${invX + invW} ${invRightY} C ${invX + invW + 28} ${invRightY}, ${mpptX - 28} ${groupCenterY}, ${mpptX} ${groupCenterY}"
+                  fill="none" stroke="${mpptColor.accent}" stroke-width="2.6" />
+            <circle cx="${mpptX}" cy="${groupCenterY}" r="3.5" fill="${mpptColor.accent}" />
+          `;
+
+          // MPPT Box
+          svgBody += `
+            <rect x="${mpptX}" y="${currentY}" width="${mpptW}" height="${groupH}" rx="12"
+                  fill="${mpptColor.bg}" stroke="${mpptColor.accent}" stroke-width="2" />
+            <text x="${mpptX + mpptW / 2}" y="${groupCenterY - 4}" text-anchor="middle"
+                  font-family="Prompt, sans-serif" font-size="12" font-weight="700" fill="${mpptColor.text}">
+              MPPT ${String(g.mpptIdx + 1).padStart(2, '0')}
+            </text>
+            <text x="${mpptX + mpptW / 2}" y="${groupCenterY + 13}" text-anchor="middle"
+                  font-family="JetBrains Mono, monospace" font-size="10" fill="${mpptColor.text}">
+              ${g.items.length} Input${g.items.length > 1 ? 's' : ''}
+            </text>
+          `;
+
+          // Each String Input Row
+          g.items.forEach(item => {
+            const pv = item.pv;
+            const opt = calcOptimizerCount(pv, inv.optRatio);
+            const kwp = (pv * pvWp) / 1000;
+            const isKwpDiff = pv > 0 && kwpDiffIdxSet.has(item.stIdx);
+            const isOverMax = pv > 0 && maxKwp > 0 && kwp > maxKwp + 1e-6;
+            const isUnderMin = pv > 0 && inv.optRatio !== 'none' && minOpt > 0 && opt < minOpt;
+            const isOddPv = pv > 0 && pv % 2 !== 0;
+            const isOrangeWarn = isUnderMin || isOddPv;
+
+            let wirePosColor = '#DC2626'; // DC (+) Red
+            let wireNegColor = '#00194C'; // DC (-) Navy
+            let stBg = mpptColor.bg;
+            let stStroke = mpptColor.accent;
+            let stText = mpptColor.text;
+            let boxFill = '#FFFFFF';
+            let boxStroke = '#C5D3EA';
+
+            if (pv === 0) {
+              wirePosColor = '#CBD5E1';
+              wireNegColor = '#CBD5E1';
+              stBg = '#F1F5F9';
+              stStroke = '#CBD5E1';
+              stText = '#94A3B8';
+              boxFill = '#F8FAFC';
+              boxStroke = '#E2E8F0';
+            } else if (isKwpDiff) {
+              wirePosColor = '#7F1D1D';
+              wireNegColor = '#7F1D1D';
+              stBg = '#FECACA';
+              stStroke = '#7F1D1D';
+              stText = '#7F1D1D';
+              boxFill = '#FEE2E2';
+              boxStroke = '#7F1D1D';
+            } else if (isOverMax) {
+              wirePosColor = '#E11D48';
+              wireNegColor = '#E11D48';
+              stBg = '#FFE4E6';
+              stStroke = '#E11D48';
+              stText = '#BE123C';
+              boxFill = '#FFF1F2';
+              boxStroke = '#FB7185';
+            } else if (isOrangeWarn) {
+              wirePosColor = '#EA580C';
+              wireNegColor = '#EA580C';
+              stBg = '#FFEDD5';
+              stStroke = '#EA580C';
+              stText = '#C2410C';
+              boxFill = '#FFF7ED';
+              boxStroke = '#FB923C';
+            }
+
+            const rowCenterY = currentY + (rowH - 8) / 2;
+
+            // Dual DC Wires (+ and -) from MPPT to String Badge & PV Box
+            svgBody += `
+              <line x1="${mpptX + mpptW}" y1="${rowCenterY - 5}" x2="${pvBoxX}" y2="${rowCenterY - 5}"
+                    stroke="${wirePosColor}" stroke-width="2" ${pv === 0 ? 'stroke-dasharray="4 3"' : ''} />
+              <line x1="${mpptX + mpptW}" y1="${rowCenterY + 5}" x2="${pvBoxX}" y2="${rowCenterY + 5}"
+                    stroke="${wireNegColor}" stroke-width="2" ${pv === 0 ? 'stroke-dasharray="4 3"' : ''} />
+            `;
+
+            // String Badge (ST-X)
+            svgBody += `
+              <rect x="${stBadgeX}" y="${rowCenterY - 13}" width="64" height="26" rx="8"
+                    fill="${stBg}" stroke="${stStroke}" stroke-width="1.6" />
+              <text x="${stBadgeX + 32}" y="${rowCenterY + 4}" text-anchor="middle"
+                    font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="${stText}">
+                ST-${item.stIdx + 1}
+              </text>
+            `;
+
+            // PV Array & Optimizer Container Box
+            svgBody += `
+              <rect x="${pvBoxX}" y="${rowCenterY - 21}" width="${pvBoxW}" height="42" rx="10"
+                    fill="${boxFill}" stroke="${boxStroke}" stroke-width="1.5" />
+            `;
+
+            if (pv === 0) {
+              svgBody += `
+                <text x="${pvBoxX + pvBoxW / 2}" y="${rowCenterY + 4}" text-anchor="middle"
+                      font-family="Prompt, sans-serif" font-size="11" fill="#94A3B8">
+                  Spare Input (ไม่ได้เชื่อมต่อแผง)
+                </text>
+              `;
+            } else {
+              // Draw mini PV module icons inside PV Box
+              const iconCount = Math.min(pv, 10);
+              const showMore = pv > 10;
+              const groupFill = isKwpDiff ? '#7F1D1D' : isOverMax ? '#E11D48' : isOrangeWarn ? '#EA580C' : '#00194C';
+              const groupLight = isKwpDiff ? '#FCA5A5' : isOverMax ? '#FDA4AF' : isOrangeWarn ? '#FDBA74' : '#3D67AB';
+
+              for (let k = 0; k < iconCount; k++) {
+                const mx = pvBoxX + 12 + k * 16;
+                svgBody += `
+                  <rect x="${mx}" y="${rowCenterY - 11}" width="12" height="22" rx="2" fill="${groupFill}" />
+                  <line x1="${mx + 6}" y1="${rowCenterY - 11}" x2="${mx + 6}" y2="${rowCenterY + 11}" stroke="${groupLight}" stroke-width="0.8" />
+                  <line x1="${mx}" y1="${rowCenterY}" x2="${mx + 12}" y2="${rowCenterY}" stroke="${groupLight}" stroke-width="0.8" />
+                `;
+              }
+
+              if (showMore) {
+                svgBody += `
+                  <text x="${pvBoxX + 176}" y="${rowCenterY + 4}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="${groupFill}">
+                    ... (${pv})
+                  </text>
+                `;
+              }
+
+              // Optimizer Badge inside right side of PV Box
+              if (inv.optRatio !== 'none') {
+                svgBody += `
+                  <rect x="${pvBoxX + pvBoxW - 64}" y="${rowCenterY - 12}" width="54" height="24" rx="6"
+                        fill="#00194C" />
+                  <text x="${pvBoxX + pvBoxW - 37}" y="${rowCenterY + 3.5}" text-anchor="middle"
+                        font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#FBBF24">
+                    ${opt} Opt
+                  </text>
+                `;
+              }
+            }
+
+            // Connect PV Box to Right Summary Capsule
+            svgBody += `
+              <line x1="${pvBoxX + pvBoxW}" y1="${rowCenterY}" x2="${capX}" y2="${rowCenterY}"
+                    stroke="${boxStroke}" stroke-width="1.5" />
+            `;
+
+            // Right-side String Summary Capsule
+            let statusLine = `${kwp.toFixed(2)} kWp`;
+            let statusFill = '#00194C';
+            if (pv === 0) {
+              statusLine = '0.00 kWp';
+              statusFill = '#94A3B8';
+            } else if (isKwpDiff) {
+              statusLine = `⚠ Δ > 2 kWp (${kwp.toFixed(2)} kWp)`;
+              statusFill = '#7F1D1D';
+            } else if (isOverMax) {
+              statusLine = `⚠ Over Max (${kwp.toFixed(2)} kWp)`;
+              statusFill = '#BE123C';
+            } else if (isUnderMin) {
+              statusLine = `⚠ Min Opt (${opt}/${minOpt})`;
+              statusFill = '#C2410C';
+            } else if (isOddPv) {
+              statusLine = `⚠ Odd PV (${pv} แผง)`;
+              statusFill = '#C2410C';
+            }
+
+            svgBody += `
+              <rect x="${capX}" y="${rowCenterY - 19}" width="${capW}" height="38" rx="10"
+                    fill="${boxFill}" stroke="${boxStroke}" stroke-width="1.5" />
+              <text x="${capX + capW / 2}" y="${rowCenterY - 3}" text-anchor="middle"
+                    font-family="Prompt, sans-serif" font-size="11" font-weight="700" fill="#00194C">
+                ${pv} แผง ${inv.optRatio !== 'none' ? `• ${opt} Opt` : ''}
+              </text>
+              <text x="${capX + capW / 2}" y="${rowCenterY + 12}" text-anchor="middle"
+                    font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="${statusFill}">
+                ${statusLine}
+              </text>
+            `;
+
+            currentY += rowH;
+          });
+
+          currentY += groupGap;
+        });
+
+        // Main Inverter Block (Left Side)
+        const invSvg = `
+          <rect x="${invX}" y="${invY}" width="${invW}" height="${invH}" rx="16"
+                fill="#00194C" stroke="#0F2E63" stroke-width="2" />
+          <rect x="${invX + 14}" y="${invY + 14}" width="${invW - 28}" height="28" rx="8" fill="#1D4687" />
+          <text x="${invX + invW / 2}" y="${invY + 32}" text-anchor="middle"
+                font-family="Prompt, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">
+            ${escapeHtml(inv.name)}
+          </text>
+          <text x="${invX + invW / 2}" y="${invY + 60}" text-anchor="middle"
+                font-family="Prompt, sans-serif" font-size="10.5" fill="#C5D3EA">
+            ${escapeHtml(inv.inverterModel || 'Inverter')}
+          </text>
+          <text x="${invX + invW / 2}" y="${invY + 76}" text-anchor="middle"
+                font-family="Prompt, sans-serif" font-size="10" fill="#9BB3DB">
+            ${escapeHtml((inv.location || '-').slice(0, 26))}
+          </text>
+          <line x1="${invX + 18}" y1="${invY + 88}" x2="${invX + invW - 18}" y2="${invY + 88}" stroke="#1D4687" stroke-width="1" />
+          <text x="${invX + invW / 2}" y="${invY + 110}" text-anchor="middle"
+                font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#FBBF24">
+            AC: ${(parseFloat(inv.acPowerKw) || 0).toFixed(1)} kW
+          </text>
+          <text x="${invX + invW / 2}" y="${invY + 130}" text-anchor="middle"
+                font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">
+            DC: ${stats.totalKwp.toFixed(2)} kWp
+          </text>
+          <text x="${invX + invW / 2}" y="${invY + 150}" text-anchor="middle"
+                font-family="JetBrains Mono, monospace" font-size="11" fill="#C5D3EA">
+            DC/AC Ratio: ${stats.dcAcRatio.toFixed(2)}
+          </text>
+          <text x="${invX + invW / 2}" y="${invY + 170}" text-anchor="middle"
+                font-family="Prompt, sans-serif" font-size="10.5" fill="#9BB3DB">
+            รวม ${stats.totalPv} แผง • ${stats.totalOpt} Opt
+          </text>
+        `;
+
+        return `
+          <div class="bg-white rounded-3xl border border-navy-200 shadow-sm overflow-hidden">
+            <div class="bg-navy-50 px-5 py-3 border-b border-navy-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs sm:text-sm">
+                <span class="font-bold text-[#00194C]">ผังการต่อสาย: ${escapeHtml(inv.name)}</span>
+                <span class="text-slate-500">(${escapeHtml(inv.location || 'ไม่ระบุตำแหน่ง')})</span>
+              </div>
+              <div class="flex items-center gap-4 text-[11px] font-semibold">
+                <span class="inline-flex items-center gap-1.5 text-red-600">
+                  <span class="w-4 h-0.5 bg-red-600 inline-block"></span> DC (+)
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-[#00194C]">
+                  <span class="w-4 h-0.5 bg-[#00194C] inline-block"></span> DC (−)
+                </span>
+              </div>
+            </div>
+            <div class="p-4 overflow-x-auto bg-white">
+              <svg viewBox="0 0 ${svgWidth} ${svgHeight}" class="w-full min-w-[780px] h-auto" xmlns="http://www.w3.org/2000/svg">
+                ${invSvg}
+                ${svgBody}
+              </svg>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. EXPORT PDF & MASTER RENDER
+    // -----------------------------------------------------------------------
+    function exportToPdf() {
+      if (!getActiveProject()) {
+        showToast('กรุณาเลือกโครงการที่ต้องการส่งออก PDF ก่อนครับ', 'warning');
+        return;
+      }
+      renderAll();
+      setTimeout(() => {
+        window.print();
+      }, 150);
+    }
+
+    function renderAll() {
+      saveState();
+      updateTabAlertBadges();
+      renderProjectsList();
+      renderSummary();
+      renderEquipmentCards();
+      renderDesignTable();
+      renderWiringDiagram();
+    }
+
+    // Initialize App on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      switchTab(state.activeTab || 'projects');
+    });
+  </script>
+</body>
+</html>
